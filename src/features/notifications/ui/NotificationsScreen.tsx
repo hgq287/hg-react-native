@@ -155,7 +155,9 @@ export function NotificationsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !isLoading}
-            onRefresh={refetch}
+            onRefresh={() => {
+              refetch();
+            }}
             tintColor={theme.colors.primary}
           />
         }

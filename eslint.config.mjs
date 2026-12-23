@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 
 const require = createRequire(import.meta.url);
 const rnConfigDir = path.dirname(
-  require.resolve('@react-native/eslint-config/package.json'),
+  require.resolve('@react-native/eslint-config'),
 );
 
 const compat = new FlatCompat({

@@ -65,10 +65,7 @@ export function Screen({
     <SafeAreaView
       edges={edges}
       style={[styles.flex, {backgroundColor: theme.colors.canvas}, style]}>
-      <StatusBar
-        barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={theme.colors.canvas}
-      />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       {keyboardAware ? (
         <KeyboardAvoidingView
           style={styles.flex}

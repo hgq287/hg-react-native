@@ -4,7 +4,7 @@ A clean, ready-to-use React Native starter built for real production apps. It gi
 
 ## What is inside
 
-- **React Native 0.83** with New Architecture, Hermes, and strict TypeScript
+- **React Native 0.89** (React 19.3) with New Architecture, Hermes, and strict TypeScript
 - **Clean architecture** with clear layer boundaries enforced by ESLint
 - **Dependency injection** (`src/app/container.ts`) so every service and storage adapter is easy to test or swap
 - **Resilient networking** with Axios hidden behind `HttpClient`, 15s timeouts, single-flight rotating refresh tokens, GET retry with backoff, and typed `AppError`
@@ -48,6 +48,12 @@ Layer rules (enforced by ESLint):
 
 ## Quick start
 
+### Requirements
+
+- **Node.js 24** (or Node 22.13+, matching `.nvmrc`)
+- **iOS**: Xcode (current stable) and CocoaPods (kept as the default iOS dependency manager; Swift Package Manager is optional via `npx react-native spm add --deintegrate`)
+- **Android**: JDK 17 and Android SDK 37 (Kotlin 2.3.21, Gradle 9.4.1)
+
 ### 1. Install dependencies
 
 ```bash
@@ -74,9 +80,9 @@ npm run mock
 The stateful mock server runs on `http://localhost:4106`.
 
 Seeded demo accounts:
-- `demo@example.com` / `Password123!` — normal account with sample items and notifications
-- `locked@example.com` / `Password123!` — returns `403 ACCOUNT_LOCKED`
-- `empty@example.com` / `Password123!` — signed-in account with empty lists
+- `demo@example.com` / `Password123!`: normal account with sample items and notifications
+- `locked@example.com` / `Password123!`: returns `403 ACCOUNT_LOCKED`
+- `empty@example.com` / `Password123!`: signed-in account with empty lists
 
 You can also simulate failures with request headers: `x-mock-status`, `x-mock-delay-ms`, `x-mock-retry-after`, and `x-mock-error: invalid_json`.
 
@@ -90,11 +96,11 @@ npm run android
 ## Postman & OpenAPI
 
 Everything for API testing and Postman Cloud mocks lives in `postman/`:
-- `postman/HG-React-Native.postman_collection.json` — Postman v2.1 collection with saved examples and token scripts
-- `postman/environments/local.postman_environment.json` — points to `http://localhost:4106`
-- `postman/environments/mock.postman_environment.json` — ready for a Postman Cloud Mock URL
-- `postman/environments/staging.postman_environment.json` — staging template
-- `postman/openapi.yaml` — OpenAPI 3.1 contract
+- `postman/HG-React-Native.postman_collection.json`: Postman v2.1 collection with saved examples and token scripts
+- `postman/environments/local.postman_environment.json`: points to `http://localhost:4106`
+- `postman/environments/mock.postman_environment.json`: ready for a Postman Cloud Mock URL
+- `postman/environments/staging.postman_environment.json`: staging template
+- `postman/openapi.yaml`: OpenAPI 3.1 contract
 
 To run the collection from the command line with Newman (optional):
 
@@ -134,9 +140,9 @@ This runs:
 ## Native setup checklist before shipping
 
 1. **iOS `Config.xcconfig` check:** Open `ios/HGReactNative.xcworkspace` in Xcode and confirm `ios/Config.xcconfig` is set as the configuration file for Debug and Release (not only listed in Copy Bundle Resources) so `react-native-config` values load reliably on iOS.
-2. **iOS Pods after switching to MMKV & SVG:** Run `cd ios && pod install` on macOS to link `react-native-mmkv` and `react-native-svg` and remove the old Realm/vector-icons pods.
+2. **iOS Pods after upgrading to RN 0.89:** Run `cd ios && pod install` on macOS to link the updated native modules (`react-native-mmkv` v4 + `react-native-nitro-modules`, `react-native-keychain` v11, `react-native-screens` 4.31, `react-native-gesture-handler` 3.5, `react-native-svg`) and verify `SceneDelegate.swift` deep links.
 3. **Android release signing:** Replace `signingConfigs.debug` in `android/app/build.gradle` release builds with a real upload keystore stored outside the repo, and enable Proguard/R8 for store builds.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).

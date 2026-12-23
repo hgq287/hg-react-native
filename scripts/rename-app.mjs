@@ -107,6 +107,10 @@ const targets = [
   ],
   ['package.json', [['"name": "hg-react-native"', `"name": "${slugName}"`]]],
   [
+    'ios/HGReactNative/SceneDelegate.swift',
+    [['withModuleName: "HGReactNative"', `withModuleName: "${pascalName}"`]],
+  ],
+  [
     'ios/HGReactNative/Info.plist',
     [
       ['<string>HGReactNative</string>', `<string>${displayName}</string>`],
