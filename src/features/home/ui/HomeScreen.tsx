@@ -159,7 +159,9 @@ export function HomeScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !isLoading}
-            onRefresh={refetch}
+            onRefresh={() => {
+              refetch();
+            }}
             tintColor={theme.colors.primary}
           />
         }

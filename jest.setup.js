@@ -37,8 +37,8 @@ jest.mock('react-native-mmkv', () => {
       const value = this.store.get(key);
       return typeof value === 'number' ? value : undefined;
     }
-    delete(key) {
-      this.store.delete(key);
+    remove(key) {
+      return this.store.delete(key);
     }
     clearAll() {
       this.store.clear();
@@ -47,7 +47,9 @@ jest.mock('react-native-mmkv', () => {
       return Array.from(this.store.keys());
     }
   }
-  return {MMKV: MockMMKV};
+  return {
+    createMMKV: () => new MockMMKV(),
+  };
 });
 
 jest.mock('react-native-svg', () => {

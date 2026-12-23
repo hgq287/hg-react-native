@@ -4,7 +4,7 @@ A clean, ready-to-use React Native starter built for real production apps. It gi
 
 ## What is inside
 
-- **React Native 0.83** with New Architecture, Hermes, and strict TypeScript
+- **React Native 0.89** (React 19.3) with New Architecture, Hermes, and strict TypeScript
 - **Clean architecture** with clear layer boundaries enforced by ESLint
 - **Dependency injection** (`src/app/container.ts`) so every service and storage adapter is easy to test or swap
 - **Resilient networking** with Axios hidden behind `HttpClient`, 15s timeouts, single-flight rotating refresh tokens, GET retry with backoff, and typed `AppError`
@@ -47,6 +47,12 @@ Layer rules (enforced by ESLint):
 - `src/shared/**` cannot import from `src/features/**` or `src/app/**`.
 
 ## Quick start
+
+### Requirements
+
+- **Node.js 24** (or Node 22.13+, matching `.nvmrc`)
+- **iOS**: Xcode (current stable) and CocoaPods (kept as the default iOS dependency manager; Swift Package Manager is optional via `npx react-native spm add --deintegrate`)
+- **Android**: JDK 17 and Android SDK 37 (Kotlin 2.3.21, Gradle 9.4.1)
 
 ### 1. Install dependencies
 
@@ -134,7 +140,7 @@ This runs:
 ## Native setup checklist before shipping
 
 1. **iOS `Config.xcconfig` check:** Open `ios/HGReactNative.xcworkspace` in Xcode and confirm `ios/Config.xcconfig` is set as the configuration file for Debug and Release (not only listed in Copy Bundle Resources) so `react-native-config` values load reliably on iOS.
-2. **iOS Pods after switching to MMKV & SVG:** Run `cd ios && pod install` on macOS to link `react-native-mmkv` and `react-native-svg` and remove the old Realm/vector-icons pods.
+2. **iOS Pods after upgrading to RN 0.89:** Run `cd ios && pod install` on macOS to link the updated native modules (`react-native-mmkv` v4 + `react-native-nitro-modules`, `react-native-keychain` v11, `react-native-screens` 4.31, `react-native-gesture-handler` 3.5, `react-native-svg`) and verify `SceneDelegate.swift` deep links.
 3. **Android release signing:** Replace `signingConfigs.debug` in `android/app/build.gradle` release builds with a real upload keystore stored outside the repo, and enable Proguard/R8 for store builds.
 
 ## License
