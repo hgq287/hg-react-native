@@ -3,8 +3,6 @@
   "compilerOptions": {
     "jsx": "react-native",
     "allowJs": true,
-    "checkJs": true,
-    "declaration": true,
     "noEmit": true,
     "isolatedModules": true,
     "strict": true,
@@ -21,31 +19,23 @@
       "@assets/*": ["./assets/*"],
       "@src/*": ["./src/*"],
       "@app/*": ["./src/app/*"],
-      "@hooks/*": ["./src/hooks/*"],
-      "@navigation/*": ["./src/navigation/*"],
-      "@i18n": ["./src/i18n/index.ts"],
-      "@i18n/*": ["./src/i18n/*"],
-      "@theme/*": ["./src/theme/*"],
-      "@types/*": ["./src/types/*"],
-      "@components/*": ["./src/components/*"],
-      "@redux/*": ["./src/redux/*"],
-      "@features/*": ["./src/features/*"],
       "@core/*": ["./src/core/*"],
-      "@services/*": ["./src/core/services/*"],
-      "@models/*": ["./src/core/models/*"],
-      "@apis/*": ["./src/core/api/*"],
-      "@utils/*": ["./src/utils/*"],
-      "@constants": ["./src/constants/index.ts"],
-      "@constants/*": ["./src/constants/*"],
-      "@styles": ["./src/styles/index.ts"],
-      "@styles/*": ["./src/styles/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@features/*": ["./src/features/*"],
+      "@navigation/*": ["./src/navigation/*"],
+      "@redux/*": ["./src/redux/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@types/*": ["./src/types/*"]
     }
   },
   "exclude": [
     "node_modules",
+    "aliases.config.js",
     "babel.config.js",
+    "eslint.config.mjs",
     "metro.config.js",
     "jest.config.js",
-    "jest.setup.js"
+    "jest.setup.js",
+    "scripts"
   ]
 }

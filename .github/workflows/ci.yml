@@ -1,6 +1,6 @@
 # Pipeline
 #
-# PR  -> quality (lint, typecheck, unit tests)
+# PR   -> quality (lint, format check, typecheck, unit tests with coverage, mock contract tests)
 # main -> quality, then Android + iOS compile smokes in parallel
 
 name: CI
@@ -34,10 +34,14 @@ jobs:
       - uses: ./.github/actions/setup-js
       - name: Lint
         run: npm run lint
+      - name: Format check
+        run: npm run format:check
       - name: Typecheck
         run: npm run typecheck
-      - name: Unit tests
+      - name: Unit tests with coverage
         run: npm run test:ci
+      - name: Mock backend contract tests
+        run: npm run contract-test
 
   android:
     name: Android compile

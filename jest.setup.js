@@ -8,9 +8,9 @@ jest.mock('react-native-keychain', () => ({
 jest.mock('react-native-config', () => ({
   __esModule: true,
   default: {
+    APP_ENV: 'development',
     API_BASE_URL: 'https://example.test',
     API_NAMESPACE: 'v1',
-    DB_VERSION: '1',
   },
 }));
 
@@ -19,41 +19,70 @@ jest.mock('react-native-localize', () => ({
   getLocales: () => [{languageTag: 'en', isRTL: false}],
 }));
 
-jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
-
-jest.mock('react-native-vector-icons/Ionicons', () => 'Icon');
-jest.mock('react-native-vector-icons/Feather', () => 'Icon');
-jest.mock('react-native-vector-icons/MaterialIcons', () => 'Icon');
-
-jest.mock('@utils/keyChain', () => ({
-  KEYCHAIN_KEYS: {
-    accessToken: 'accessToken',
-    refreshToken: 'refreshToken',
-    sessionUser: 'sessionUser',
-  },
-  setSecureValue: jest.fn(async () => true),
-  getSecureValue: jest.fn(async () => null),
-  removeSecureValue: jest.fn(async () => true),
-  clearSessionSecrets: jest.fn(async () => undefined),
-}));
-
-jest.mock('realm', () => {
-  class RealmObject {}
-  class ObjectId {}
-  class Realm {
-    static Object = RealmObject;
-    static BSON = {ObjectId};
-    static open = jest.fn(async () => new Realm());
-    isClosed = false;
-    objects() {
-      return {isEmpty: () => true, at: () => undefined};
+jest.mock('react-native-mmkv', () => {
+  class MockMMKV {
+    store = new Map();
+    set(key, value) {
+      this.store.set(key, value);
     }
-    write(fn) {
-      fn();
+    getString(key) {
+      const value = this.store.get(key);
+      return typeof value === 'string' ? value : undefined;
     }
-    create() {}
-    close() {}
+    getBoolean(key) {
+      const value = this.store.get(key);
+      return typeof value === 'boolean' ? value : undefined;
+    }
+    getNumber(key) {
+      const value = this.store.get(key);
+      return typeof value === 'number' ? value : undefined;
+    }
+    delete(key) {
+      this.store.delete(key);
+    }
+    clearAll() {
+      this.store.clear();
+    }
+    getAllKeys() {
+      return Array.from(this.store.keys());
+    }
   }
-  return {__esModule: true, default: Realm};
+  return {MMKV: MockMMKV};
 });
 
+jest.mock('react-native-svg', () => {
+  const React = require('react');
+  const {View} = require('react-native');
+  const createMock = name => props =>
+    React.createElement(View, {...props, testID: props.testID ?? name});
+  return {
+    __esModule: true,
+    default: createMock('Svg'),
+    Svg: createMock('Svg'),
+    Path: createMock('Path'),
+    Circle: createMock('Circle'),
+    Line: createMock('Line'),
+    Polyline: createMock('Polyline'),
+    Rect: createMock('Rect'),
+    G: createMock('G'),
+  };
+});
+
+jest.mock('react-native-safe-area-context', () => {
+  const React = require('react');
+  const {View} = require('react-native');
+  const insets = {top: 0, right: 0, bottom: 0, left: 0};
+  const frame = {x: 0, y: 0, width: 390, height: 844};
+  const SafeAreaInsetsContext = React.createContext(insets);
+  const SafeAreaFrameContext = React.createContext(frame);
+  return {
+    SafeAreaProvider: ({children}) => React.createElement(View, null, children),
+    SafeAreaView: ({children, ...props}) =>
+      React.createElement(View, props, children),
+    SafeAreaInsetsContext,
+    SafeAreaFrameContext,
+    useSafeAreaInsets: () => insets,
+    useSafeAreaFrame: () => frame,
+    initialWindowMetrics: {insets, frame},
+  };
+});

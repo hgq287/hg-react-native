@@ -1,0 +1,198 @@
+import React, {useMemo, useState} from 'react';
+import {Pressable, StyleSheet, View} from 'react-native';
+import {Formik} from 'formik';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+
+import {useContainer} from '@app/ContainerContext';
+import {isAppError} from '@core/errors/appError';
+import type {AuthStackParamList} from '@navigation/types';
+import {useTranslation} from '@shared/i18n';
+import {useTheme} from '@shared/theme';
+import {
+  Button,
+  Card,
+  ErrorBanner,
+  HeaderBar,
+  Icon,
+  Screen,
+  Text,
+  TextInput,
+} from '@shared/ui';
+import {useAuthActions} from '../hooks/useAuthActions';
+import {createLoginSchema, SignInFormValues} from '../model/authSchemas';
+
+type Props = NativeStackScreenProps<AuthStackParamList, 'SignIn'>;
+
+export function SignInScreen({navigation}: Props) {
+  const {theme} = useTheme();
+  const {t} = useTranslation();
+  const {config} = useContainer();
+  const {signIn, lastEmail} = useAuthActions();
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const validationSchema = useMemo(() => createLoginSchema(t), [t]);
+
+  const handleSubmit = async (
+    values: SignInFormValues,
+    {setErrors}: {setErrors: (errors: Record<string, string>) => void},
+  ) => {
+    setFormError(null);
+    try {
+      await signIn(values);
+    } catch (error) {
+      if (isAppError(error)) {
+        if (error.fieldErrors) {
+          setErrors(error.fieldErrors);
+        }
+        if (!error.fieldErrors || error.message) {
+          setFormError(error.message);
+        }
+      } else {
+        setFormError(t('common.unexpectedError'));
+      }
+    }
+  };
+
+  return (
+    <Screen scroll keyboardAware padded={false} edges={['left', 'right']}>
+      <HeaderBar title={t('auth.signInButton')} showBack />
+      <View
+        style={[
+          styles.body,
+          {
+            paddingHorizontal: theme.spacing.lg,
+            paddingVertical: theme.spacing.xl,
+            gap: theme.spacing.lg,
+          },
+        ]}>
+        <View style={{gap: theme.spacing.xxs}}>
+          <Text variant="title">{t('auth.signInTitle')}</Text>
+          <Text variant="subtitle" tone="secondary">
+            {t('auth.signInSubtitle')}
+          </Text>
+        </View>
+
+        {config.features.enableMockBanner ? (
+          <View
+            style={[
+              styles.hintPill,
+              {
+                backgroundColor: theme.colors.infoTint,
+                borderRadius: theme.radii.md,
+                padding: theme.spacing.sm,
+                gap: theme.spacing.xs,
+              },
+            ]}>
+            <Icon name="info" size={16} color={theme.colors.info} />
+            <Text variant="caption" tone="secondary" style={styles.flexText}>
+              {t('auth.demoHint')}
+            </Text>
+          </View>
+        ) : null}
+
+        {formError ? (
+          <ErrorBanner message={formError} testID="signin-error-banner" />
+        ) : null}
+
+        <Card>
+          <Formik
+            validationSchema={validationSchema}
+            initialValues={{email: lastEmail, password: ''}}
+            onSubmit={handleSubmit}>
+            {({
+              handleChange,
+              handleBlur,
+              handleSubmit: submitForm,
+              values,
+              errors,
+              touched,
+              isSubmitting,
+            }) => (
+              <View style={{gap: theme.spacing.md}}>
+                <TextInput
+                  label={t('auth.emailLabel')}
+                  placeholder={t('auth.emailPlaceholder')}
+                  leadingIcon="mail"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  value={values.email}
+                  onChangeText={handleChange('email')}
+                  onBlur={handleBlur('email')}
+                  error={touched.email ? errors.email : undefined}
+                  testID="signin-email-input"
+                />
+
+                <TextInput
+                  label={t('auth.passwordLabel')}
+                  placeholder={t('auth.passwordPlaceholder')}
+                  leadingIcon="lock"
+                  secureTextEntry
+                  passwordToggle
+                  value={values.password}
+                  onChangeText={handleChange('password')}
+                  onBlur={handleBlur('password')}
+                  error={touched.password ? errors.password : undefined}
+                  testID="signin-password-input"
+                />
+
+                {config.features.enableForgotPassword ? (
+                  <Pressable
+                    onPress={() => navigation.navigate('ForgotPassword')}
+                    hitSlop={8}
+                    style={styles.forgotLink}>
+                    <Text variant="label" tone="accent">
+                      {t('auth.forgotPassword')}
+                    </Text>
+                  </Pressable>
+                ) : null}
+
+                <Button
+                  label={t('auth.signInButton')}
+                  onPress={() => submitForm()}
+                  loading={isSubmitting}
+                  disabled={isSubmitting}
+                  size="lg"
+                  fullWidth
+                  testID="signin-submit-btn"
+                />
+              </View>
+            )}
+          </Formik>
+        </Card>
+
+        <View style={[styles.footerRow, {gap: theme.spacing.xxs}]}>
+          <Text variant="body" tone="muted">
+            {t('auth.noAccountPrompt')}
+          </Text>
+          <Pressable onPress={() => navigation.navigate('SignUp')} hitSlop={8}>
+            <Text variant="bodyMedium" tone="accent">
+              {t('auth.signUpButton')}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: {
+    flex: 1,
+  },
+  hintPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  flexText: {
+    flex: 1,
+  },
+  forgotLink: {
+    alignSelf: 'flex-end',
+  },
+  footerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});

@@ -1,80 +1,126 @@
-import axios from 'axios';
+import type {HttpClient} from '@core/http/types';
+import type {TokenStore} from '@core/http/tokenStore';
+import type {Logger} from '@core/logger/logger';
+import type {SessionEvents} from '@core/session/sessionEvents';
+import type {AuthUser} from '@src/types/types';
 
-import {signIn as signInRequest} from '../api/auth';
-import {sessionEvents} from '../sessionEvents';
-import {AuthUser} from '@src/types/types';
-import {
-  clearSessionSecrets,
-  getSecureValue,
-  KEYCHAIN_KEYS,
-  setSecureValue,
-} from '@utils/keyChain';
+export type SignInPayload = {
+  email: string;
+  password: string;
+};
 
-export type FormikFieldErrors = Record<string, string>;
+export type SignUpPayload = {
+  email: string;
+  password: string;
+  displayName?: string;
+};
 
-export function transformToFormikErrors(
-  errors: Record<string, string | string[]>,
-): FormikFieldErrors {
-  return Object.fromEntries(
-    Object.entries(errors).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? value[0] : value,
-    ]),
-  );
+export type AuthTokenResponse = {
+  uid: string;
+  idToken: string;
+  refreshToken?: string;
+  email?: string;
+  displayName?: string;
+};
+
+export type ForgotPasswordResponse = {
+  sent: boolean;
+  message?: string;
+};
+
+export interface AuthService {
+  hydrate(): Promise<AuthUser | null>;
+  signIn(payload: SignInPayload): Promise<AuthUser>;
+  signUp(payload: SignUpPayload): Promise<AuthUser>;
+  forgotPassword(email: string): Promise<ForgotPasswordResponse>;
+  signOut(): Promise<void>;
 }
 
-class AuthService {
-  hydrate = async (): Promise<AuthUser | null> => {
-    const accessToken = await getSecureValue(KEYCHAIN_KEYS.accessToken);
-    const userJson = await getSecureValue(KEYCHAIN_KEYS.sessionUser);
-    if (!accessToken || !userJson) {
-      return null;
-    }
-    try {
-      return JSON.parse(userJson) as AuthUser;
-    } catch {
-      return null;
-    }
-  };
+export type AuthServiceDeps = {
+  httpClient: HttpClient;
+  tokenStore: TokenStore;
+  sessionEvents: SessionEvents;
+  logger: Logger;
+};
 
-  signIn = async (email: string, password: string): Promise<AuthUser> => {
-    const data = await signInRequest({email, password});
+export function createAuthService(deps: AuthServiceDeps): AuthService {
+  const {httpClient, tokenStore, sessionEvents, logger} = deps;
+
+  async function persistAuthResponse(
+    data: AuthTokenResponse,
+    fallbackEmail: string,
+  ): Promise<AuthUser> {
     const user: AuthUser = {
       uid: data.uid,
-      email: data.email ?? email,
+      email: data.email ?? fallbackEmail,
+      displayName: data.displayName,
     };
 
-    await setSecureValue(KEYCHAIN_KEYS.accessToken, data.idToken);
-    if (data.refreshToken) {
-      await setSecureValue(KEYCHAIN_KEYS.refreshToken, data.refreshToken);
+    const saveResult = await tokenStore.saveSession(
+      {
+        accessToken: data.idToken,
+        refreshToken: data.refreshToken,
+      },
+      user,
+    );
+
+    if (!saveResult.ok) {
+      throw saveResult.error;
     }
-    await setSecureValue(KEYCHAIN_KEYS.sessionUser, JSON.stringify(user));
 
     return user;
-  };
+  }
 
-  signOut = async (): Promise<void> => {
-    await clearSessionSecrets();
-    sessionEvents.notifyUnauthorized();
-  };
-
-  mapSignInError = (error: unknown): FormikFieldErrors | null => {
-    if (
-      axios.isAxiosError(error) &&
-      error.response?.data &&
-      typeof error.response.data === 'object' &&
-      'errors' in error.response.data
-    ) {
-      const payload = error.response.data as {
-        errors?: Record<string, string | string[]>;
-      };
-      if (payload.errors) {
-        return transformToFormikErrors(payload.errors);
+  return {
+    async hydrate(): Promise<AuthUser | null> {
+      const accessToken = await tokenStore.getAccessToken();
+      const user = await tokenStore.getSessionUser();
+      if (!accessToken || !user) {
+        return null;
       }
-    }
-    return null;
+      return user;
+    },
+
+    async signIn(payload: SignInPayload): Promise<AuthUser> {
+      const data = await httpClient.post<AuthTokenResponse>(
+        'accounts/signin',
+        payload,
+        {skipAuth: true},
+      );
+      return persistAuthResponse(data, payload.email);
+    },
+
+    async signUp(payload: SignUpPayload): Promise<AuthUser> {
+      const data = await httpClient.post<AuthTokenResponse>(
+        'accounts/signup',
+        payload,
+        {skipAuth: true},
+      );
+      return persistAuthResponse(data, payload.email);
+    },
+
+    async forgotPassword(email: string): Promise<ForgotPasswordResponse> {
+      return httpClient.post<ForgotPasswordResponse>(
+        'accounts/password/forgot',
+        {email},
+        {skipAuth: true},
+      );
+    },
+
+    async signOut(): Promise<void> {
+      const refreshToken = await tokenStore.getRefreshToken();
+      if (refreshToken) {
+        try {
+          await httpClient.post('accounts/signout', {refreshToken});
+        } catch (err) {
+          // Best-effort server revoke: always clear local session even if offline.
+          logger.warn('Server sign-out failed; clearing local session anyway', {
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+      await tokenStore.clear();
+      sessionEvents.notifyUnauthorized();
+    },
   };
 }
-
-export const authService = new AuthService();
-export default AuthService;

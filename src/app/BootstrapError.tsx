@@ -1,8 +1,9 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
-import {colors} from '@theme/theme';
-import i18n from '@i18n';
+import {useTranslation} from '@shared/i18n';
+import {useTheme} from '@shared/theme';
+import {Button, Icon, Text} from '@shared/ui';
 
 type Props = {
   message: string | null;
@@ -10,14 +11,44 @@ type Props = {
 };
 
 export default function BootstrapError({message, onRetry}: Props) {
+  const {theme} = useTheme();
+  const {t} = useTranslation();
+
   return (
-    <View style={styles.center}>
-      <Text style={styles.title}>{i18n.t('bootstrap.errorTitle')}</Text>
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+    <View
+      style={[
+        styles.center,
+        {
+          backgroundColor: theme.colors.canvas,
+          paddingHorizontal: theme.spacing.xl,
+          gap: theme.spacing.sm,
+        },
+      ]}>
+      <View
+        style={[
+          styles.iconCircle,
+          {
+            backgroundColor: theme.colors.dangerTint,
+            borderRadius: theme.radii.full,
+          },
+        ]}>
+        <Icon name="alert-circle" size={28} color={theme.colors.danger} />
+      </View>
+      <Text variant="heading" align="center">
+        {t('bootstrap.errorTitle')}
+      </Text>
+      {message ? (
+        <Text variant="body" tone="muted" align="center">
+          {message}
+        </Text>
+      ) : null}
       {onRetry ? (
-        <TouchableOpacity style={styles.retry} onPress={onRetry}>
-          <Text style={styles.retryLabel}>{i18n.t('bootstrap.retry')}</Text>
-        </TouchableOpacity>
+        <Button
+          label={t('bootstrap.retry')}
+          icon="refresh"
+          onPress={onRetry}
+          style={{marginTop: theme.spacing.sm}}
+        />
       ) : null}
     </View>
   );
@@ -28,31 +59,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.white,
-    paddingHorizontal: 24,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.error,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  message: {
-    fontSize: 14,
-    color: colors.gray,
-    textAlign: 'center',
-  },
-  retry: {
-    marginTop: 16,
-    backgroundColor: colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  retryLabel: {
-    color: colors.white,
-    fontSize: 16,
-    fontWeight: '600',
+  iconCircle: {
+    width: 60,
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

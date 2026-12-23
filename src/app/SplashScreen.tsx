@@ -1,14 +1,27 @@
 import React from 'react';
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Image, StyleSheet, View} from 'react-native';
 
-import {colors} from '@theme/theme';
-import i18n from '@i18n';
+import {useTranslation} from '@shared/i18n';
+import {useTheme} from '@shared/theme';
+import {Text} from '@shared/ui';
+
+const logoImage = require('@assets/images/logo.png');
 
 export default function SplashScreen() {
+  const {theme} = useTheme();
+  const {t} = useTranslation();
+
   return (
-    <View style={styles.center}>
-      <ActivityIndicator color={colors.primary} size="large" />
-      <Text style={styles.label}>{i18n.t('bootstrap.loading')}</Text>
+    <View
+      style={[
+        styles.center,
+        {backgroundColor: theme.colors.canvas, gap: theme.spacing.md},
+      ]}>
+      <Image source={logoImage} style={styles.logo} resizeMode="contain" />
+      <ActivityIndicator color={theme.colors.primary} size="small" />
+      <Text variant="caption" tone="muted">
+        {t('bootstrap.loading')}
+      </Text>
     </View>
   );
 }
@@ -18,11 +31,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.white,
   },
-  label: {
-    marginTop: 12,
-    color: colors.gray,
-    fontSize: 16,
+  logo: {
+    width: 64,
+    height: 64,
   },
 });

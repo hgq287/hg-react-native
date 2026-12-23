@@ -1,0 +1,112 @@
+{
+  "common": {
+    "retry": "Thử lại",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "delete": "Xóa",
+    "edit": "Sửa",
+    "loading": "Đang tải...",
+    "offline": "Bạn đang ngoại tuyến. Một số thao tác có thể không hoạt động.",
+    "somethingWentWrong": "Đã xảy ra lỗi",
+    "unexpectedError": "Có lỗi không mong muốn. Vui lòng thử lại."
+  },
+  "bootstrap": {
+    "loading": "Đang khởi động...",
+    "errorTitle": "Không thể khởi động ứng dụng",
+    "retry": "Thử lại"
+  },
+  "welcome": {
+    "title": "Bắt đầu nhanh với nền tảng gọn gàng",
+    "subtitle": "Đăng nhập để khám phá không gian làm việc mẫu, mock API, giao diện và cài đặt.",
+    "signIn": "Đăng nhập",
+    "createAccount": "Tạo tài khoản"
+  },
+  "auth": {
+    "signInTitle": "Chào mừng trở lại",
+    "signInSubtitle": "Đăng nhập bằng tài khoản của bạn để tiếp tục.",
+    "signUpTitle": "Tạo tài khoản mới",
+    "signUpSubtitle": "Thiết lập tài khoản của bạn chỉ trong vài giây.",
+    "forgotTitle": "Đặt lại mật khẩu",
+    "forgotSubtitle": "Nhập email để nhận hướng dẫn đặt lại mật khẩu.",
+    "emailLabel": "Địa chỉ email",
+    "emailPlaceholder": "demo@example.com",
+    "passwordLabel": "Mật khẩu",
+    "passwordPlaceholder": "Nhập mật khẩu của bạn",
+    "displayNameLabel": "Tên hiển thị",
+    "displayNamePlaceholder": "Tên của bạn",
+    "forgotPassword": "Quên mật khẩu?",
+    "signInButton": "Đăng nhập",
+    "signUpButton": "Tạo tài khoản",
+    "sendResetButton": "Gửi liên kết đặt lại",
+    "noAccountPrompt": "Chưa có tài khoản?",
+    "hasAccountPrompt": "Đã có tài khoản?",
+    "backToSignIn": "Quay lại đăng nhập",
+    "resetSentMessage": "Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu đã được gửi.",
+    "demoHint": "Tài khoản mẫu: demo@example.com / Password123!",
+    "validation": {
+      "invalidEmail": "Vui lòng nhập email hợp lệ.",
+      "emailRequired": "Email là bắt buộc.",
+      "passwordMin": "Mật khẩu phải có ít nhất %{min} ký tự.",
+      "passwordRequired": "Mật khẩu là bắt buộc.",
+      "displayNameRequired": "Tên hiển thị là bắt buộc."
+    }
+  },
+  "tabs": {
+    "home": "Trang chủ",
+    "notifications": "Thông báo",
+    "profile": "Hồ sơ"
+  },
+  "home": {
+    "greeting": "Không gian làm việc",
+    "subtitle": "Quản lý danh sách mục và kiểm thử API trực tiếp.",
+    "envBadge": "Chế độ %{env}",
+    "mockBadge": "Mock API",
+    "addItem": "Thêm mục",
+    "newItemTitle": "Mục mới",
+    "itemTitleLabel": "Tiêu đề",
+    "itemTitlePlaceholder": "VD: Kiểm tra danh sách phát hành",
+    "itemCategoryLabel": "Danh mục",
+    "itemCategoryPlaceholder": "Chung",
+    "emptyTitle": "Chưa có mục nào",
+    "emptySubtitle": "Thêm mục đầu tiên ở trên để kiểm thử dữ liệu API.",
+    "itemsCount": "%{count} mục"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "emptyTitle": "Bạn đã xem hết",
+    "emptySubtitle": "Hiện tại không có thông báo nào.",
+    "unreadCount": "%{count} chưa đọc",
+    "markReadHint": "Chạm vào thông báo chưa đọc để đánh dấu đã đọc."
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "editProfile": "Chỉnh sửa hồ sơ",
+    "displayNameLabel": "Tên hiển thị",
+    "bioLabel": "Giới thiệu",
+    "bioPlaceholder": "Chia sẻ đôi nét về bạn",
+    "preferences": "Tùy chọn",
+    "appearance": "Giao diện",
+    "language": "Ngôn ngữ",
+    "settings": "Cài đặt ứng dụng",
+    "signOut": "Đăng xuất",
+    "themeSystem": "Hệ thống",
+    "themeLight": "Sáng",
+    "themeDark": "Tối",
+    "langEn": "English",
+    "langVi": "Tiếng Việt"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "appearanceSection": "Giao diện & Ngôn ngữ",
+    "environmentSection": "Môi trường",
+    "appEnv": "Môi trường",
+    "apiUrl": "Địa chỉ API",
+    "appVersion": "Phiên bản",
+    "featureFlagsSection": "Cờ tính năng",
+    "crashReporting": "Báo lỗi sự cố",
+    "mockBanner": "Nhãn Mock",
+    "forgotPassword": "Quên mật khẩu",
+    "enabled": "Bật",
+    "disabled": "Tắt"
+  }
+}

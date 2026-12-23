@@ -1,18 +1,35 @@
-import {
-  ROUTES_HOME,
-  ROUTES_NOTIFICATIONS,
-  ROUTES_PROFILE,
-  ROUTES_SIGNIN,
-  ROUTES_WELCOME,
-} from '@constants';
+import type {NavigatorScreenParams} from '@react-navigation/native';
 
 export type AuthStackParamList = {
-  [ROUTES_WELCOME]: undefined;
-  [ROUTES_SIGNIN]: undefined;
+  Welcome: undefined;
+  SignIn: undefined;
+  SignUp: undefined;
+  ForgotPassword: undefined;
+};
+
+export type HomeStackParamList = {
+  Home: undefined;
+};
+
+export type NotificationsStackParamList = {
+  Notifications: undefined;
+};
+
+export type ProfileStackParamList = {
+  Profile: undefined;
+  Settings: undefined;
 };
 
 export type AppTabParamList = {
-  [ROUTES_HOME]: undefined;
-  [ROUTES_NOTIFICATIONS]: undefined;
-  [ROUTES_PROFILE]: undefined;
+  HomeTab: NavigatorScreenParams<HomeStackParamList>;
+  NotificationsTab: NavigatorScreenParams<NotificationsStackParamList>;
+  ProfileTab: NavigatorScreenParams<ProfileStackParamList>;
 };
+
+export type RootParamList = AuthStackParamList & AppTabParamList;
+
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends AuthStackParamList, AppTabParamList {}
+  }
+}

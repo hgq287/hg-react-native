@@ -1,74 +1,125 @@
-import {authService} from '../authService';
-import {signIn} from '../../api/auth';
-import {
-  clearSessionSecrets,
-  getSecureValue,
-  KEYCHAIN_KEYS,
-  setSecureValue,
-} from '@utils/keyChain';
-import {sessionEvents} from '../../sessionEvents';
+import {createTokenStore} from '@core/http/tokenStore';
+import type {HttpClient} from '@core/http/types';
+import {createConsoleLogger} from '@core/logger/logger';
+import {createSessionEvents} from '@core/session/sessionEvents';
+import {createMemorySecureStorage} from '@core/storage/memoryStorage';
+import {createAuthService} from '../authService';
 
-jest.mock('../../api/auth', () => ({
-  signIn: jest.fn(),
-}));
-
-const mockedSignIn = signIn as jest.MockedFunction<typeof signIn>;
+function createFakeHttp(postImpl: HttpClient['post'] = jest.fn()): HttpClient {
+  return {
+    request: jest.fn(),
+    get: jest.fn(),
+    post: postImpl,
+    put: jest.fn(),
+    patch: jest.fn(),
+    delete: jest.fn(),
+  };
+}
 
 describe('authService', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+  const logger = createConsoleLogger(false);
 
-  it('hydrate returns null when there is no access token', async () => {
-    (getSecureValue as jest.Mock).mockResolvedValue(null);
-
-    await expect(authService.hydrate()).resolves.toBeNull();
-  });
-
-  it('hydrate returns the stored user when token and user exist', async () => {
-    const user = {uid: 'u1', email: 'a@b.com'};
-    (getSecureValue as jest.Mock).mockImplementation(async (key: string) => {
-      if (key === KEYCHAIN_KEYS.accessToken) {
-        return 'token';
-      }
-      if (key === KEYCHAIN_KEYS.sessionUser) {
-        return JSON.stringify(user);
-      }
-      return null;
+  it('hydrates null when no token is saved and returns user when present', async () => {
+    const tokenStore = createTokenStore(createMemorySecureStorage());
+    const service = createAuthService({
+      httpClient: createFakeHttp(),
+      tokenStore,
+      sessionEvents: createSessionEvents(),
+      logger,
     });
 
-    await expect(authService.hydrate()).resolves.toEqual(user);
-  });
+    await expect(service.hydrate()).resolves.toBeNull();
 
-  it('signIn persists tokens and returns the user', async () => {
-    mockedSignIn.mockResolvedValue({
+    await tokenStore.saveSession(
+      {accessToken: 'tok-1', refreshToken: 'ref-1'},
+      {uid: 'u1', email: 'demo@example.com'},
+    );
+    await expect(service.hydrate()).resolves.toEqual({
       uid: 'u1',
-      idToken: 'id-token',
-      refreshToken: 'refresh-token',
-      email: 'a@b.com',
+      email: 'demo@example.com',
     });
-
-    const user = await authService.signIn('a@b.com', 'secret');
-
-    expect(user).toEqual({uid: 'u1', email: 'a@b.com'});
-    expect(setSecureValue).toHaveBeenCalledWith(
-      KEYCHAIN_KEYS.accessToken,
-      'id-token',
-    );
-    expect(setSecureValue).toHaveBeenCalledWith(
-      KEYCHAIN_KEYS.refreshToken,
-      'refresh-token',
-    );
   });
 
-  it('signOut clears secrets and notifies unauthorized listeners', async () => {
-    const listener = jest.fn();
-    sessionEvents.setOnUnauthorized(listener);
+  it('signs in, saves tokens, and returns user', async () => {
+    const post = jest.fn(async () => ({
+      uid: 'u1',
+      idToken: 'id-1',
+      refreshToken: 'ref-1',
+      email: 'demo@example.com',
+      displayName: 'Demo User',
+    }));
+    const tokenStore = createTokenStore(createMemorySecureStorage());
+    const service = createAuthService({
+      httpClient: createFakeHttp(post as unknown as HttpClient['post']),
+      tokenStore,
+      sessionEvents: createSessionEvents(),
+      logger,
+    });
 
-    await authService.signOut();
+    const user = await service.signIn({
+      email: 'demo@example.com',
+      password: 'Password123!',
+    });
 
-    expect(clearSessionSecrets).toHaveBeenCalled();
-    expect(listener).toHaveBeenCalled();
-    sessionEvents.setOnUnauthorized(null);
+    expect(user).toEqual({
+      uid: 'u1',
+      email: 'demo@example.com',
+      displayName: 'Demo User',
+    });
+    expect(await tokenStore.getAccessToken()).toBe('id-1');
+    expect(await tokenStore.getRefreshToken()).toBe('ref-1');
+  });
+
+  it('throws AppError(storage) when secure storage refuses to save tokens', async () => {
+    const post = jest.fn(async () => ({
+      uid: 'u1',
+      idToken: 'id-1',
+      refreshToken: 'ref-1',
+    }));
+    const tokenStore = createTokenStore(
+      createMemorySecureStorage({failWrites: true}),
+    );
+    const service = createAuthService({
+      httpClient: createFakeHttp(post as unknown as HttpClient['post']),
+      tokenStore,
+      sessionEvents: createSessionEvents(),
+      logger,
+    });
+
+    await expect(
+      service.signIn({email: 'demo@example.com', password: 'Password123!'}),
+    ).rejects.toMatchObject({
+      isAppError: true,
+      kind: 'storage',
+    });
+  });
+
+  it('calls server sign-out best-effort and always clears local session', async () => {
+    const post = jest.fn(async () => {
+      throw new Error('Offline');
+    });
+    const tokenStore = createTokenStore(createMemorySecureStorage());
+    await tokenStore.saveSession(
+      {accessToken: 'id-1', refreshToken: 'ref-1'},
+      {uid: 'u1', email: 'demo@example.com'},
+    );
+    const sessionEvents = createSessionEvents();
+    const onUnauthorized = jest.fn();
+    sessionEvents.subscribe(onUnauthorized);
+
+    const service = createAuthService({
+      httpClient: createFakeHttp(post as unknown as HttpClient['post']),
+      tokenStore,
+      sessionEvents,
+      logger,
+    });
+
+    await service.signOut();
+
+    expect(post).toHaveBeenCalledWith('accounts/signout', {
+      refreshToken: 'ref-1',
+    });
+    expect(await tokenStore.getAccessToken()).toBeNull();
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 });

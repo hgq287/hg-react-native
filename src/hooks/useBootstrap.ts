@@ -1,14 +1,20 @@
 import {useCallback, useEffect, useState} from 'react';
 
-import {openRealm} from '@core/db';
-import {authService, initServices, getSettingsService} from '@core/services';
-import {sessionEvents} from '@core/sessionEvents';
-import {setHydrated, setSession, clearSession} from '@redux/slices/authSlice';
+import {useContainer} from '@app/ContainerContext';
+import {baseApi} from '@core/api/baseApi';
+import {hydratePreferences} from '@redux/slices/preferencesSlice';
+import {
+  clearSession,
+  setHydrated,
+  setSession,
+} from '@redux/slices/sessionSlice';
 import {useAppDispatch} from '@redux/store';
-import {BootstrapStatus} from '@src/types/asyncStatus';
+import type {BootstrapStatus} from '@src/types/asyncStatus';
 
 export function useBootstrap() {
   const dispatch = useAppDispatch();
+  const {authService, settingsRepo, sessionEvents, crashReporter} =
+    useContainer();
   const [status, setStatus] = useState<BootstrapStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -20,27 +26,37 @@ export function useBootstrap() {
   useEffect(() => {
     let cancelled = false;
 
-    sessionEvents.setOnUnauthorized(() => {
+    const unsubscribe = sessionEvents.subscribe(() => {
       dispatch(clearSession());
+      dispatch(baseApi.util.resetApiState());
+      crashReporter.setUser(null);
     });
 
     async function boot() {
       setStatus('loading');
       setError(null);
       try {
-        const realm = await openRealm();
-        initServices(realm);
-        await getSettingsService().loadAppSettings();
+        const settings = settingsRepo.load();
         const user = await authService.hydrate();
         if (!cancelled) {
+          dispatch(
+            hydratePreferences({
+              appearance: settings.appearance,
+              locale: settings.locale,
+              onboardingDone: settings.onboardingDone,
+            }),
+          );
           dispatch(setSession(user));
           dispatch(setHydrated(true));
+          if (user) {
+            crashReporter.setUser({id: user.uid, email: user.email});
+          }
           setStatus('ready');
         }
-      } catch (e) {
+      } catch (err) {
+        crashReporter.captureException(err, {phase: 'bootstrap'});
         if (!cancelled) {
-          dispatch(setHydrated(true));
-          setError(e instanceof Error ? e.message : String(e));
+          setError(err instanceof Error ? err.message : String(err));
           setStatus('error');
         }
       }
@@ -50,9 +66,16 @@ export function useBootstrap() {
 
     return () => {
       cancelled = true;
-      sessionEvents.setOnUnauthorized(null);
+      unsubscribe();
     };
-  }, [dispatch, attempt]);
+  }, [
+    dispatch,
+    authService,
+    settingsRepo,
+    sessionEvents,
+    crashReporter,
+    attempt,
+  ]);
 
   return {status, error, retry};
 }

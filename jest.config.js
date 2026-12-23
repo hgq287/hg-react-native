@@ -1,37 +1,30 @@
+const {toJestModuleNameMapper} = require('./aliases.config');
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'react-native',
-  setupFiles: ['<rootDir>/node_modules/react-native-gesture-handler/jestSetup.js'],
-  setupFilesAfterEnv: [
-    '@testing-library/jest-native/extend-expect',
-    '<rootDir>/jest.setup.js',
+  setupFiles: [
+    '<rootDir>/node_modules/react-native-gesture-handler/jestSetup.js',
   ],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   transformIgnorePatterns: [
-    'node_modules/(?!(jest-)?react-native|@react-native|@react-navigation|@react-native-community|@react-native/js-polyfills|react-native-keychain|react-native-localize|react-native-config|react-native-vector-icons|react-native-gesture-handler|react-native-reanimated|react-native-safe-area-context|react-native-screens|i18n-js|react-redux|@reduxjs|immer)',
+    'node_modules/(?!(jest-)?react-native|@react-native|@react-navigation|@react-native-community|@react-native/js-polyfills|react-native-keychain|react-native-mmkv|react-native-localize|react-native-config|react-native-svg|react-native-gesture-handler|react-native-safe-area-context|react-native-screens|i18n-js|react-redux|@reduxjs|immer)',
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   testMatch: ['**/__tests__/**/*.test.ts?(x)', '**/__tests__/**/*.test.js?(x)'],
-  moduleNameMapper: {
-    '^@assets/(.*)$': '<rootDir>/assets/$1',
-    '^@src/(.*)$': '<rootDir>/src/$1',
-    '^@app/(.*)$': '<rootDir>/src/app/$1',
-    '^@hooks/(.*)$': '<rootDir>/src/hooks/$1',
-    '^@navigation/(.*)$': '<rootDir>/src/navigation/$1',
-    '^@i18n$': '<rootDir>/src/i18n/index.ts',
-    '^@i18n/(.*)$': '<rootDir>/src/i18n/$1',
-    '^@theme/(.*)$': '<rootDir>/src/theme/$1',
-    '^@types/(.*)$': '<rootDir>/src/types/$1',
-    '^@components/(.*)$': '<rootDir>/src/components/$1',
-    '^@redux/(.*)$': '<rootDir>/src/redux/$1',
-    '^@features/(.*)$': '<rootDir>/src/features/$1',
-    '^@core/(.*)$': '<rootDir>/src/core/$1',
-    '^@services/(.*)$': '<rootDir>/src/core/services/$1',
-    '^@models/(.*)$': '<rootDir>/src/core/models/$1',
-    '^@apis/(.*)$': '<rootDir>/src/core/api/$1',
-    '^@utils/(.*)$': '<rootDir>/src/utils/$1',
-    '^@constants/(.*)$': '<rootDir>/src/constants/$1',
-    '^@constants$': '<rootDir>/src/constants/index.ts',
-    '^@styles/(.*)$': '<rootDir>/src/styles/$1',
-    '^@styles$': '<rootDir>/src/styles/index.ts',
+  moduleNameMapper: toJestModuleNameMapper(),
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/**/__tests__/**',
+    '!src/**/index.ts',
+  ],
+  coverageThreshold: {
+    global: {
+      branches: 60,
+      functions: 65,
+      lines: 70,
+      statements: 70,
+    },
   },
 };

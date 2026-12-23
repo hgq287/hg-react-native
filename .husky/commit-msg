@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# Enforce a single-line commit message with no body.
+MSG_FILE="$1"
+NON_COMMENT_LINES=$(grep -v '^#' "$MSG_FILE" | sed '/^[[:space:]]*$/d' | wc -l | tr -d ' ')
+if [ "$NON_COMMENT_LINES" -ne 1 ]; then
+  echo "Commit message must be a single line with no description body." >&2
+  exit 1
+fi
