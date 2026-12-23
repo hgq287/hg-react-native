@@ -1,0 +1,672 @@
+{
+  "info": {
+    "_postman_id": "hg-react-native-api-v1",
+    "name": "HG React Native API",
+    "description": "API contract and mock examples for hg-react-native. Works with the local stateful mock server (npm run mock) and Postman Cloud Mock Servers.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{idToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/{{namespace}}/health"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"ok\",\n  \"service\": \"hg-react-native-mock\",\n  \"namespace\": \"v1\",\n  \"timestamp\": \"2026-12-23T00:00:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Returns idToken and refreshToken\", () => {",
+                  "  pm.expect(data.idToken).to.be.a(\"string\");",
+                  "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+                  "});",
+                  "pm.environment.set(\"idToken\", data.idToken);",
+                  "pm.environment.set(\"refreshToken\", data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/accounts/signin"
+          },
+          "response": [
+            {
+              "name": "200 Sign In Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"uid\": \"usr_demo_1\",\n  \"email\": \"demo@example.com\",\n  \"displayName\": \"Alex Nguyen\",\n  \"idToken\": \"id_sample_access_token\",\n  \"refreshToken\": \"ref_sample_refresh_token\"\n}"
+            },
+            {
+              "name": "401 Invalid Credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"INVALID_CREDENTIALS\",\n  \"message\": \"Wrong email or password.\",\n  \"requestId\": \"srv_demo_401\"\n}"
+            },
+            {
+              "name": "403 Locked Account",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"ACCOUNT_LOCKED\",\n  \"message\": \"This account is locked. Contact support.\",\n  \"requestId\": \"srv_demo_403\"\n}"
+            },
+            {
+              "name": "422 Field Validation Errors",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Please check the highlighted fields.\",\n  \"errors\": {\n    \"email\": \"Please enter a valid email address.\",\n    \"password\": \"Password must be at least 8 characters.\"\n  },\n  \"requestId\": \"srv_demo_422\"\n}"
+            },
+            {
+              "name": "429 Rate Limited",
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "2"
+                }
+              ],
+              "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Too many requests. Try again shortly.\",\n  \"requestId\": \"srv_demo_429\"\n}"
+            },
+            {
+              "name": "500 Server Error",
+              "status": "Internal Server Error",
+              "code": 500,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"SERVER_ERROR\",\n  \"message\": \"Something went wrong on the server.\",\n  \"requestId\": \"srv_demo_500\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Sign Up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set(\"idToken\", data.idToken);",
+                  "pm.environment.set(\"refreshToken\", data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Taylor Tran\",\n  \"email\": \"taylor@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/accounts/signup"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"uid\": \"usr_new_1\",\n  \"email\": \"taylor@example.com\",\n  \"displayName\": \"Taylor Tran\",\n  \"idToken\": \"id_new_token\",\n  \"refreshToken\": \"ref_new_token\"\n}"
+            },
+            {
+              "name": "409 Email Taken",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"EMAIL_TAKEN\",\n  \"message\": \"An account with this email already exists.\",\n  \"errors\": {\n    \"email\": \"This email is already registered.\"\n  },\n  \"requestId\": \"srv_demo_409\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh Access Token (Rotating)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set(\"idToken\", data.idToken);",
+                  "pm.environment.set(\"refreshToken\", data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/accounts/token/refresh"
+          },
+          "response": [
+            {
+              "name": "200 Rotated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"idToken\": \"id_rotated_v2\",\n  \"refreshToken\": \"ref_rotated_v2\"\n}"
+            },
+            {
+              "name": "401 Reused Refresh Token",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"REFRESH_TOKEN_REUSED\",\n  \"message\": \"Refresh token was already used. Please sign in again.\",\n  \"requestId\": \"srv_demo_reuse\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Sign Out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/accounts/signout"
+          },
+          "response": [
+            {
+              "name": "200 Signed Out",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"signedOut\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demoEmail}}\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/accounts/password/forgot"
+          },
+          "response": [
+            {
+              "name": "200 Sent",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"sent\": true,\n  \"message\": \"If an account exists for that email, a reset link has been sent.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/{{namespace}}/me"
+          },
+          "response": [
+            {
+              "name": "200 Profile",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"uid\": \"usr_demo_1\",\n  \"email\": \"demo@example.com\",\n  \"displayName\": \"Alex Nguyen\",\n  \"bio\": \"Mobile engineer building clean React Native apps.\",\n  \"avatarUrl\": null\n}"
+            },
+            {
+              "name": "401 Expired Token",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"TOKEN_EXPIRED\",\n  \"message\": \"Access token has expired.\",\n  \"requestId\": \"srv_demo_exp\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Alex Nguyen\",\n  \"bio\": \"Shipping clean mobile apps.\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/profile"
+          },
+          "response": [
+            {
+              "name": "200 Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"uid\": \"usr_demo_1\",\n  \"email\": \"demo@example.com\",\n  \"displayName\": \"Alex Nguyen\",\n  \"bio\": \"Shipping clean mobile apps.\",\n  \"avatarUrl\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/{{namespace}}/notifications?page=1&limit=20"
+          },
+          "response": [
+            {
+              "name": "200 Paginated List",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"notif_1\",\n      \"title\": \"Welcome to the starter\",\n      \"body\": \"Your local stateful mock backend is running on port 4106.\",\n      \"read\": false,\n      \"createdAt\": \"2026-12-22T08:00:00.000Z\"\n    }\n  ],\n  \"page\": 1,\n  \"limit\": 20,\n  \"total\": 1,\n  \"unreadCount\": 1\n}"
+            },
+            {
+              "name": "200 Empty List",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [],\n  \"page\": 1,\n  \"limit\": 20,\n  \"total\": 0,\n  \"unreadCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/{{namespace}}/notifications/notif_1/read"
+          },
+          "response": [
+            {
+              "name": "200 Marked Read",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"notif_1\",\n  \"title\": \"Welcome to the starter\",\n  \"body\": \"Your local stateful mock backend is running on port 4106.\",\n  \"read\": true,\n  \"createdAt\": \"2026-12-22T08:00:00.000Z\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"NOTIFICATION_NOT_FOUND\",\n  \"message\": \"Notification not found.\",\n  \"requestId\": \"srv_demo_404\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "List Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/{{namespace}}/items"
+          },
+          "response": [
+            {
+              "name": "200 Items",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"item_1\",\n      \"title\": \"Connect staging API environment\",\n      \"category\": \"Setup\",\n      \"status\": \"done\",\n      \"createdAt\": \"2026-12-20T09:00:00.000Z\"\n    }\n  ],\n  \"total\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ship v1.0\",\n  \"category\": \"Release\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/items"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"item_new_1\",\n  \"title\": \"Ship v1.0\",\n  \"category\": \"Release\",\n  \"status\": \"open\",\n  \"createdAt\": \"2026-12-23T00:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            },
+            "url": "{{baseUrl}}/{{namespace}}/items/item_1"
+          },
+          "response": [
+            {
+              "name": "200 Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"item_1\",\n  \"title\": \"Connect staging API environment\",\n  \"category\": \"Setup\",\n  \"status\": \"done\",\n  \"createdAt\": \"2026-12-20T09:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/{{namespace}}/items/item_1"
+          },
+          "response": [
+            {
+              "name": "200 Deleted",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"deleted\": true,\n  \"id\": \"item_1\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

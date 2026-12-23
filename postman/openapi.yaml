@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: HG React Native API
+  version: 1.0.0
+  description: Backend contract for the hg-react-native starter and its local/Postman mocks.
+servers:
+  - url: http://localhost:4106/v1
+    description: Local stateful mock server
+  - url: https://staging-api.example.com/v1
+    description: Staging environment
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        requestId: {type: string}
+        errors:
+          type: object
+          additionalProperties: {type: string}
+    AuthResponse:
+      type: object
+      required: [uid, email, idToken]
+      properties:
+        uid: {type: string}
+        email: {type: string}
+        displayName: {type: string}
+        idToken: {type: string}
+        refreshToken: {type: string}
+    UserProfile:
+      type: object
+      required: [uid, email, displayName, bio]
+      properties:
+        uid: {type: string}
+        email: {type: string}
+        displayName: {type: string}
+        bio: {type: string}
+        avatarUrl: {type: [string, 'null']}
+    Notification:
+      type: object
+      required: [id, title, body, read, createdAt]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        body: {type: string}
+        read: {type: boolean}
+        createdAt: {type: string, format: date-time}
+    WorkspaceItem:
+      type: object
+      required: [id, title, category, status, createdAt]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        category: {type: string}
+        status: {type: string, enum: [open, done]}
+        createdAt: {type: string, format: date-time}
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': {description: Service is up}
+  /accounts/signin:
+    post:
+      summary: Sign in with email and password
+      responses:
+        '200': {description: Signed in}
+        '401': {description: Invalid credentials}
+        '403': {description: Account locked}
+        '422': {description: Validation errors}
+  /accounts/signup:
+    post:
+      summary: Create a new account
+      responses:
+        '201': {description: Account created}
+        '409': {description: Email already taken}
+        '422': {description: Validation errors}
+  /accounts/token/refresh:
+    post:
+      summary: Rotate refresh token and issue a fresh access token
+      responses:
+        '200': {description: Fresh token pair}
+        '401': {description: Invalid, revoked, or reused refresh token}
+  /accounts/signout:
+    post:
+      summary: Revoke the current refresh token
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Signed out}
+  /accounts/password/forgot:
+    post:
+      summary: Request a password reset link
+      responses:
+        '200': {description: Reset instructions sent}
+        '422': {description: Invalid email}
+  /me:
+    get:
+      summary: Get the signed-in user's profile
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: User profile}
+        '401': {description: Missing or expired token}
+  /profile:
+    patch:
+      summary: Update the signed-in user's display name or bio
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Updated profile}
+  /notifications:
+    get:
+      summary: List paginated notifications
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Notifications page}
+  /notifications/{id}/read:
+    patch:
+      summary: Mark a notification as read
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Updated notification}
+        '404': {description: Not found}
+  /items:
+    get:
+      summary: List workspace items
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Items list}
+    post:
+      summary: Create a workspace item
+      security: [{bearerAuth: []}]
+      responses:
+        '201': {description: Created item}
+        '422': {description: Validation error}
+  /items/{id}:
+    patch:
+      summary: Update a workspace item
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Updated item}
+        '404': {description: Not found}
+    delete:
+      summary: Delete a workspace item
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Deleted item}
+        '404': {description: Not found}

@@ -1,35 +1,24 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to this project are listed here.
 
 ## [Unreleased]
 
 ### Changed
 
-- Session-gated root navigator (Auth vs App), bootstrap status machine, Keychain for tokens
-- Lazy Realm open; AppSettings-only schema; Axios interceptors with 401 recovery
-- npm-only lockfile; `react-native-config` on Android; Android sources under `com/HGReactNative`
+- Rebuilt architecture with clean layer boundaries, DI container, and RTK Query
+- Replaced Realm with MMKV behind `KeyValueStorage` and `SettingsRepository`
+- Rebuilt HTTP client with 15s timeouts, single-flight rotating refresh tokens, GET retry, and typed `AppError`
+- Merged `src/styles` into `src/shared/theme` with refined light/dark semantic tokens and shared UI kit
+- Added 28-icon `react-native-svg` icon system (zero unicode/emoji UI icons)
+- Upgraded auth flow (Welcome, Sign In, Sign Up, Forgot Password), live items CRUD, paginated notifications, editable profile, and settings screen
+- Added live runtime language switching (`en` / `vi`) and system-aware dark mode
+- Added deep linking (`hgapp://`), ESLint 9 flat config, Prettier 3, Husky hooks, `new-feature` and `rename-app` scripts
+- Added stateful local mock server (`scripts/mock-server.mjs`), Postman v2.1 collection + environments, OpenAPI 3.1 contract, and automated contract tests
+- Untracked `.env` and `.env.local`, added environment example templates and MIT `LICENSE`
 
-## [0.83.1] - Dec 20, 2025
-
-### Changed
-
-- Upgrade `react-native` to `0.83.1`
-- Update dependencies to ensure compatibility with `react-native` v0.83.1
-
-## [0.82.1] - Nov 25, 2025
-
-### Changed
-
-- Upgrade `react-native` to `0.82.1`
-- Upgrade `@react-native/metro-config` to `^0.82.1`
-
-## [0.80.0] - June 28, 2025
+## [0.83.1] - 2025-12-20
 
 ### Changed
 
-- Upgrade `react-native` to `0.80.0`
-- Upgrade `@reduxjs/toolkit` to `2.8.2`
-- Upgrade `react-native-safe-area-context` to `5.5.0`
-- Upgrade `react-native-screens` to `4.11.1`
-- Upgrade `react-native-reanimated` to `3.18.0`
+- Upgraded `react-native` to `0.83.1` and aligned dependencies

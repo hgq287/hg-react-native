@@ -1,135 +1,142 @@
 # hg-react-native
 
-`hg-react-native` is a production-oriented React Native starter: session-gated navigation, a bootstrap status machine, and a service I/O boundary so product features can land without rewriting the shell.
+A clean, ready-to-use React Native starter built for real production apps. It gives you a solid architecture, a full UI kit with light and dark themes, SVG icons, live language switching, secure token handling, and a stateful mock backend so you can start building features right away.
 
-## Features
+## What is inside
 
-- React Native 0.83 (New Architecture, Hermes, TypeScript)
-- Session-gated navigation (Auth stack vs App tabs)
-- Bootstrap status machine (`idle | loading | ready | error`), independent of auth
-- API layer (Axios + env-based base URL)
-- Realm for app settings / offline data
-- Keychain for tokens (never Realm or Redux)
-- Redux Toolkit for serializable UI/session state
-- Theme provider, i18n (`en` / `vi`)
+- **React Native 0.83** with New Architecture, Hermes, and strict TypeScript
+- **Clean architecture** with clear layer boundaries enforced by ESLint
+- **Dependency injection** (`src/app/container.ts`) so every service and storage adapter is easy to test or swap
+- **Resilient networking** with Axios hidden behind `HttpClient`, 15s timeouts, single-flight rotating refresh tokens, GET retry with backoff, and typed `AppError`
+- **Server & client state**: RTK Query for API data, Redux Toolkit for small client session/preference state
+- **Fast storage**: Keychain for tokens, MMKV for settings (no heavy database)
+- **Polished UI kit**: Light & dark semantic themes (system-aware), Lato typography, 28 consistent SVG icons via `react-native-svg`, zero emoji/unicode UI icons
+- **Live i18n**: English and Vietnamese (`en` / `vi`) with typed keys and instant runtime switching
+- **Navigation & deep linking**: Auth-gated root flow, nested tab stacks, and `hgapp://` URL scheme
+- **Full mock backend**: Zero-dependency local stateful server (`npm run mock`), Postman Collection v2.1 + environments, and OpenAPI 3.1 contract
 
-## Project structure
-
-```
-hg-react-native/
-├── src/
-│   ├── app/              # AppProviders, RootNavigator, splash/error
-│   ├── hooks/            # useBootstrap (later: useEngine)
-│   ├── navigation/       # AuthStack, AppTabs, typed routes
-│   ├── features/         # auth, home, profile, notifications
-│   ├── core/
-│   │   ├── api/          # Axios client + endpoints
-│   │   ├── db/           # lazy Realm open/migrate
-│   │   ├── models/       # Realm schemas
-│   │   └── services/     # screens talk here, not to Axios/Realm/Keychain
-│   ├── redux/            # store + slices
-│   ├── theme/            # tokens + ThemeProvider
-│   ├── i18n/
-│   ├── components/
-│   └── utils/            # Keychain helpers
-├── .env.example
-└── ...
-```
-
-Layer contract:
+## Architecture
 
 ```
-Screen → hook or service
-service → api client and/or Realm and/or Keychain
-api → Axios instance only
-slice → serializable UI/session state only
+src/
+├── app/            # DI container, providers, RootNavigator, Splash, BootstrapError
+├── core/
+│   ├── api/        # RTK Query baseApi (delegates to HttpClient)
+│   ├── config/     # Validated env config and feature flags
+│   ├── errors/     # Typed AppError model
+│   ├── http/       # HttpClient interface, Axios adapter, single-flight refresh, TokenStore
+│   ├── logger/     # Logger with secret redaction + CrashReporter adapter
+│   ├── network/    # Network status monitor
+│   ├── services/   # Framework-free AuthService
+│   ├── session/    # Multi-listener session events
+│   ├── settings/   # SettingsRepository (appearance, locale, onboarding, lastEmail)
+│   └── storage/    # SecureStorage (Keychain) & KeyValueStorage (MMKV) + memory fakes
+├── shared/
+│   ├── i18n/       # Typed keys, en/vi translations, live I18nProvider
+│   ├── theme/      # Semantic light/dark tokens, ThemeProvider, useTheme
+│   └── ui/         # Screen, Text, Button, TextInput, Card, Icon (SVG), HeaderBar, ErrorBoundary
+├── features/       # Self-contained modules: auth, home (items), notifications, profile, settings
+├── navigation/     # AuthStack, AppTabs (with nested stacks), typed routes, deep linking
+├── redux/          # Store factory + session and preferences slices
+└── hooks/          # useBootstrap
 ```
 
-## Getting started
+Layer rules (enforced by ESLint):
+- `src/features/**` cannot import `axios`, `react-native-keychain`, `react-native-mmkv`, or another feature's internal files.
+- `src/core/services/**` cannot import `axios` or `formik`.
+- `src/shared/**` cannot import from `src/features/**` or `src/app/**`.
 
-### Clone the repo
+## Quick start
 
-```
-git clone https://github.com/hgq287/hg-react-native.git
-cd hg-react-native
-```
-
-### Install dependencies
+### 1. Install dependencies
 
 ```bash
 npm install
+cd ios && pod install && cd ..
 ```
 
-iOS pods:
+### 2. Set up your environment file
 
 ```bash
-npm run setup:ios
+cp .env.development.example .env
 ```
 
-### Set up environment
+Other templates are available: `.env.staging.example` and `.env.production.example`. Never commit `.env` files to git.
 
+> **Android emulator note:** `localhost` on Android points to the emulator itself. Set `API_BASE_URL=http://10.0.2.2:4106` in `.env` when running on Android against the local mock server.
+
+### 3. Start the local mock backend
+
+```bash
+npm run mock
 ```
-cp .env.example .env
-```
 
-Then edit `.env` (API base URL, namespace, Realm schema version).
+The stateful mock server runs on `http://localhost:4106`.
 
-### Run the app
+Seeded demo accounts:
+- `demo@example.com` / `Password123!` — normal account with sample items and notifications
+- `locked@example.com` / `Password123!` — returns `403 ACCOUNT_LOCKED`
+- `empty@example.com` / `Password123!` — signed-in account with empty lists
+
+You can also simulate failures with request headers: `x-mock-status`, `x-mock-delay-ms`, `x-mock-retry-after`, and `x-mock-error: invalid_json`.
+
+### 4. Run the app
 
 ```bash
 npm run ios
 npm run android
 ```
 
-### Tests
+## Postman & OpenAPI
+
+Everything for API testing and Postman Cloud mocks lives in `postman/`:
+- `postman/HG-React-Native.postman_collection.json` — Postman v2.1 collection with saved examples and token scripts
+- `postman/environments/local.postman_environment.json` — points to `http://localhost:4106`
+- `postman/environments/mock.postman_environment.json` — ready for a Postman Cloud Mock URL
+- `postman/environments/staging.postman_environment.json` — staging template
+- `postman/openapi.yaml` — OpenAPI 3.1 contract
+
+To run the collection from the command line with Newman (optional):
 
 ```bash
-npm test
+npx newman run postman/HG-React-Native.postman_collection.json -e postman/environments/local.postman_environment.json
 ```
 
-Local quality gate (same checks as CI):
+## Helper scripts
+
+Create a new feature folder with API, model, hook, screen, and test files:
+
+```bash
+npm run new-feature -- orders
+```
+
+Rename the template for a brand-new project (preview first with `--dry-run`):
+
+```bash
+npm run rename-app -- --name "My App" --bundle-id "com.acme.myapp" --scheme "myapp" --dry-run
+```
+
+## Quality checks
+
+Run the exact same checks as CI:
 
 ```bash
 make ci
 ```
 
-## CI/CD
+This runs:
+- `npm run lint` (ESLint 9 flat config + layer boundary rules)
+- `npm run format:check` (Prettier 3)
+- `npm run typecheck` (TypeScript strict mode)
+- `npm run test:ci` (Jest unit, component, and integration tests with coverage)
+- `npm run contract-test` (Mock server + Postman + OpenAPI contract suite)
 
-GitHub Actions runs on every pull request and every push to `main`.
+## Native setup checklist before shipping
 
-| Event | Quality (lint, `tsc`, Jest) | Native compile |
-|---|---|---|
-| Pull request | Yes | No |
-| Push to `main` | Yes, then Android + iOS in parallel | Debug APK artifact + iOS Simulator build |
-
-Quality is the merge gate. Require the **Quality** check in branch protection on `main`. Native jobs are compile smokes after merge: they prove Gradle/Xcode still link, they do **not** ship to Play or TestFlight.
-
-How to run it:
-
-1. Open a PR -> Quality must pass.
-2. Merge to `main` -> Quality runs again, then Android `assembleDebug` and an unsigned iOS Simulator `xcodebuild`.
-3. Download `android-debug-apk` from the Actions run if you need a smoke APK.
-
-iOS CI installs CocoaPods **1.17.0** to match `ios/Podfile.lock`. It does not use `bundle exec pod` yet: `Gemfile.lock` still pins 1.15.2. Do not run `npm run setup:ios` in CI; that script deletes the lockfile.
-
-What this pipeline deliberately does not do (needs secrets that are not in the repo):
-
-- Signed Play AAB / App Store IPA
-- Fastlane, TestFlight, internal testing tracks
-- Version bumps or changelog automation
-
-When those exist, add a `deploy` job behind a GitHub Environment (`production`) that runs only after the compile jobs, using Fastlane and repository secrets (`PLAY_SERVICE_ACCOUNT`, `ASC_KEY`, upload keystore). Do not put those secrets in `.env`.
-
-## What’s inside
-
-- React Native 0.83
-- React Navigation 7 (native stack + tabs)
-- Realm
-- Axios
-- react-native-config
-- react-native-keychain
-- TypeScript
+1. **iOS `Config.xcconfig` check:** Open `ios/HGReactNative.xcworkspace` in Xcode and confirm `ios/Config.xcconfig` is set as the configuration file for Debug and Release (not only listed in Copy Bundle Resources) so `react-native-config` values load reliably on iOS.
+2. **iOS Pods after switching to MMKV & SVG:** Run `cd ios && pod install` on macOS to link `react-native-mmkv` and `react-native-svg` and remove the old Realm/vector-icons pods.
+3. **Android release signing:** Replace `signingConfigs.debug` in `android/app/build.gradle` release builds with a real upload keystore stored outside the repo, and enable Proguard/R8 for store builds.
 
 ## License
 
-MIT License
+MIT — see [LICENSE](./LICENSE).
