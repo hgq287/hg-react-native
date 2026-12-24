@@ -32,6 +32,7 @@ export function SegmentedControl<T extends string>({
         styles.container,
         {
           backgroundColor: theme.colors.surfaceSubtle,
+          borderColor: theme.colors.border,
           borderRadius: theme.radii.md,
         },
       ]}>
@@ -48,11 +49,13 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             style={[
               styles.option,
+              selected && theme.isDark && styles.optionDarkSelected,
               {
                 borderRadius: theme.radii.sm,
                 backgroundColor: selected ? theme.colors.surface : undefined,
+                borderColor: selected ? theme.colors.border : undefined,
               },
-              selected && theme.shadows.card,
+              selected && !theme.isDark && theme.shadows.card,
             ]}>
             {option.icon ? (
               <Icon
@@ -80,14 +83,18 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 4,
     gap: 4,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   option: {
     flex: 1,
-    minHeight: 36,
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     paddingHorizontal: 8,
+  },
+  optionDarkSelected: {
+    borderWidth: 1,
   },
 });

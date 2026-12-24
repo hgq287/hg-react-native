@@ -11,19 +11,19 @@ import {isAppError} from '@core/errors/appError';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
 import {
+  Badge,
   Card,
   EmptyState,
   ErrorBanner,
   HeaderBar,
   Icon,
   LoadingView,
+  NotificationsEmptyIllustration,
   Screen,
   Text,
 } from '@shared/ui';
 import {useNotifications} from '../hooks/useNotifications';
 import type {NotificationItem} from '../model/notificationTypes';
-
-const emptyNotificationsImage = require('@assets/images/empty_notifications.png');
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -50,10 +50,12 @@ export function NotificationsScreen() {
           markRead(item.id);
         }
       }}
-      testID={`notification-${item.id}`}>
+      testID={`notification-${item.id}`}
+      style={({pressed}) => [{opacity: pressed ? 0.88 : 1}]}>
       <Card
         style={[
           styles.cardSpacing,
+          !item.read && styles.unreadCard,
           !item.read && {borderColor: theme.colors.primary},
         ]}>
         <View style={[styles.row, {gap: theme.spacing.sm}]}>
@@ -124,18 +126,7 @@ export function NotificationsScreen() {
         title={t('notifications.title')}
         rightSlot={
           unreadCount > 0 ? (
-            <View
-              style={[
-                styles.badge,
-                {
-                  backgroundColor: theme.colors.primaryTint,
-                  borderRadius: theme.radii.full,
-                },
-              ]}>
-              <Text variant="caption" tone="accent">
-                {unreadCount}
-              </Text>
-            </View>
+            <Badge label={String(unreadCount)} tone="accent" />
           ) : null
         }
       />
@@ -183,7 +174,7 @@ export function NotificationsScreen() {
         }
         ListEmptyComponent={
           <EmptyState
-            image={emptyNotificationsImage}
+            illustration={<NotificationsEmptyIllustration />}
             title={t('notifications.emptyTitle')}
             subtitle={t('notifications.emptySubtitle')}
           />
@@ -202,6 +193,9 @@ const styles = StyleSheet.create({
   },
   cardSpacing: {
     marginBottom: 12,
+  },
+  unreadCard: {
+    borderWidth: 1,
   },
   row: {
     flexDirection: 'row',
@@ -223,12 +217,5 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     marginTop: 6,
-  },
-  badge: {
-    minWidth: 24,
-    height: 24,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

@@ -39,6 +39,10 @@ export function TextInput({
       ? theme.colors.primary
       : theme.colors.border;
 
+  const backgroundColor = focused
+    ? theme.colors.surface
+    : theme.colors.surfaceSubtle;
+
   return (
     <View style={styles.wrapper}>
       {label ? (
@@ -54,18 +58,24 @@ export function TextInput({
         style={[
           styles.field,
           {
-            backgroundColor: theme.colors.surface,
+            backgroundColor,
             borderColor,
             borderRadius: theme.radii.md,
-            paddingHorizontal: theme.spacing.sm,
+            paddingHorizontal: theme.spacing.sm + 2,
           },
         ]}>
         {leadingIcon ? (
-          <View style={{marginRight: theme.spacing.xs}}>
+          <View style={{marginRight: theme.spacing.xs + 2}}>
             <Icon
               name={leadingIcon}
               size={18}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
+              color={
+                error
+                  ? theme.colors.danger
+                  : focused
+                    ? theme.colors.primary
+                    : theme.colors.textMuted
+              }
             />
           </View>
         ) : null}
@@ -95,13 +105,15 @@ export function TextInput({
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
             onPress={() => setHidden(prev => !prev)}
-            hitSlop={8}
+            hitSlop={10}
             testID="password-visibility-toggle"
             style={styles.toggle}>
             <Icon
               name={hidden ? 'eye' : 'eye-off'}
               size={18}
-              color={theme.colors.textMuted}
+              color={
+                focused ? theme.colors.textSecondary : theme.colors.textMuted
+              }
             />
           </Pressable>
         ) : null}
@@ -130,15 +142,15 @@ const styles = StyleSheet.create({
   field: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 48,
+    minHeight: 50,
     borderWidth: 1.25,
   },
   input: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 11,
   },
   toggle: {
-    paddingLeft: 8,
+    paddingLeft: 10,
   },
   errorRow: {
     flexDirection: 'row',

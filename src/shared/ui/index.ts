@@ -1,4 +1,6 @@
 export {AppErrorBoundary} from './AppErrorBoundary';
+export {Badge} from './Badge';
+export type {BadgeProps, BadgeTone} from './Badge';
 export {Button} from './Button';
 export type {ButtonProps, ButtonSize, ButtonVariant} from './Button';
 export {Card} from './Card';
@@ -9,8 +11,15 @@ export {ErrorBanner} from './ErrorBanner';
 export type {ErrorBannerProps} from './ErrorBanner';
 export {HeaderBar} from './HeaderBar';
 export type {HeaderBarProps} from './HeaderBar';
+export {BrandMark} from './icons/BrandMark';
+export type {BrandMarkProps} from './icons/BrandMark';
 export {Icon} from './icons/Icon';
 export type {IconName, IconProps} from './icons/Icon';
+export {
+  ItemsEmptyIllustration,
+  NotificationsEmptyIllustration,
+} from './icons/Illustrations';
+export type {IllustrationProps} from './icons/Illustrations';
 export {LoadingView} from './LoadingView';
 export type {LoadingViewProps} from './LoadingView';
 export {OfflineBanner} from './OfflineBanner';

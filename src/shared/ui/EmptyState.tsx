@@ -7,44 +7,53 @@ import {Icon, IconName} from './icons/Icon';
 import {Text} from './Text';
 
 export type EmptyStateProps = {
-  title: string;
-  subtitle?: string;
   icon?: IconName;
   image?: ImageSourcePropType;
+  illustration?: React.ReactNode;
+  title: string;
+  subtitle?: string;
   actionLabel?: string;
   onAction?: () => void;
 };
 
 export function EmptyState({
-  title,
-  subtitle,
   icon = 'inbox',
   image,
+  illustration,
+  title,
+  subtitle,
   actionLabel,
   onAction,
 }: EmptyStateProps) {
   const {theme} = useTheme();
 
   return (
-    <View style={[styles.container, {padding: theme.spacing.xl}]}>
-      {image ? (
+    <View
+      style={[
+        styles.container,
+        {
+          paddingVertical: theme.spacing.xxxl,
+          paddingHorizontal: theme.spacing.xl,
+          gap: theme.spacing.sm,
+        },
+      ]}>
+      {illustration ? (
+        <View style={styles.illustrationWrap}>{illustration}</View>
+      ) : image ? (
         <Image source={image} style={styles.image} resizeMode="contain" />
       ) : (
         <View
           style={[
             styles.iconCircle,
             {
-              backgroundColor: theme.colors.primaryTint,
+              backgroundColor: theme.colors.surfaceSubtle,
               borderRadius: theme.radii.full,
             },
           ]}>
-          <Icon name={icon} size={28} color={theme.colors.primary} />
+          <Icon name={icon} size={26} color={theme.colors.textMuted} />
         </View>
       )}
-      <Text
-        variant="heading"
-        align="center"
-        style={{marginTop: theme.spacing.md}}>
+      <Text variant="heading" align="center">
         {title}
       </Text>
       {subtitle ? (
@@ -52,7 +61,7 @@ export function EmptyState({
           variant="body"
           tone="muted"
           align="center"
-          style={[styles.subtitle, {marginTop: theme.spacing.xs}]}>
+          style={styles.subtitle}>
           {subtitle}
         </Text>
       ) : null}
@@ -62,7 +71,7 @@ export function EmptyState({
           onPress={onAction}
           variant="secondary"
           size="sm"
-          style={{marginTop: theme.spacing.md}}
+          style={{marginTop: theme.spacing.xs}}
         />
       ) : null}
     </View>
@@ -73,6 +82,9 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  illustrationWrap: {
+    marginBottom: 4,
   },
   iconCircle: {
     width: 64,

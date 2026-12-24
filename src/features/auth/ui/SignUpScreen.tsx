@@ -41,7 +41,9 @@ export function SignUpScreen({navigation}: Props) {
         if (error.fieldErrors) {
           setErrors(error.fieldErrors);
         }
-        setFormError(error.message);
+        if (!error.fieldErrors || error.message) {
+          setFormError(error.message);
+        }
       } else {
         setFormError(t('common.unexpectedError'));
       }
@@ -49,14 +51,19 @@ export function SignUpScreen({navigation}: Props) {
   };
 
   return (
-    <Screen scroll keyboardAware padded={false} edges={['left', 'right']}>
+    <Screen
+      scroll
+      keyboardAware
+      padded={false}
+      edges={['left', 'right', 'bottom']}>
       <HeaderBar title={t('auth.signUpButton')} showBack />
       <View
         style={[
           styles.body,
           {
             paddingHorizontal: theme.spacing.lg,
-            paddingVertical: theme.spacing.xl,
+            paddingTop: theme.spacing.xl,
+            paddingBottom: theme.spacing.xxl,
             gap: theme.spacing.lg,
           },
         ]}>
@@ -132,7 +139,7 @@ export function SignUpScreen({navigation}: Props) {
           </Formik>
         </Card>
 
-        <View style={[styles.footerRow, {gap: theme.spacing.xxs}]}>
+        <View style={[styles.footerRow, {gap: theme.spacing.xxs + 2}]}>
           <Text variant="body" tone="muted">
             {t('auth.hasAccountPrompt')}
           </Text>

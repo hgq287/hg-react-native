@@ -20,9 +20,18 @@ import {
 } from '@shared/ui';
 import {useProfile} from '../hooks/useProfile';
 
-const fallbackAvatar = require('@assets/images/profile-pic.png');
-
 type Props = NativeStackScreenProps<ProfileStackParamList, 'Profile'>;
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return 'U';
+  }
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export function ProfileScreen({navigation}: Props) {
   const {theme, mode, setMode} = useTheme();
@@ -42,6 +51,7 @@ export function ProfileScreen({navigation}: Props) {
     '';
   const shownEmail = profile?.email ?? sessionUser?.email ?? '';
   const shownBio = profile?.bio ?? '';
+  const initials = getInitials(shownName || shownEmail);
 
   const openEdit = () => {
     setDisplayName(shownName);
@@ -67,10 +77,12 @@ export function ProfileScreen({navigation}: Props) {
             accessibilityLabel={t('profile.editProfile')}
             onPress={editing ? () => setEditing(false) : openEdit}
             testID="profile-edit-btn"
-            style={[
+            style={({pressed}) => [
               styles.editPill,
               {
-                backgroundColor: theme.colors.surface,
+                backgroundColor: pressed
+                  ? theme.colors.surfaceSubtle
+                  : theme.colors.surface,
                 borderColor: theme.colors.border,
                 borderRadius: theme.radii.full,
                 gap: theme.spacing.xxs,
@@ -99,12 +111,25 @@ export function ProfileScreen({navigation}: Props) {
 
         <Card elevated>
           <View style={[styles.hero, {gap: theme.spacing.sm}]}>
-            <Image
-              source={
-                profile?.avatarUrl ? {uri: profile.avatarUrl} : fallbackAvatar
-              }
-              style={[styles.avatar, {borderColor: theme.colors.primaryTint}]}
-            />
+            {profile?.avatarUrl ? (
+              <Image
+                source={{uri: profile.avatarUrl}}
+                style={[styles.avatar, {borderColor: theme.colors.primaryTint}]}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.avatarFallback,
+                  {
+                    backgroundColor: theme.colors.primaryTint,
+                    borderColor: theme.colors.primary,
+                  },
+                ]}>
+                <Text variant="title" tone="accent">
+                  {initials}
+                </Text>
+              </View>
+            )}
             <View style={[styles.heroText, {gap: theme.spacing.xxs}]}>
               <Text variant="heading" align="center" testID="profile-name">
                 {shownName}
@@ -209,11 +234,14 @@ export function ProfileScreen({navigation}: Props) {
             accessibilityRole="button"
             onPress={() => navigation.navigate('Settings')}
             testID="open-settings-row"
-            style={[
+            style={({pressed}) => [
               styles.rowItem,
               {
                 padding: theme.spacing.md,
                 borderBottomColor: theme.colors.border,
+                backgroundColor: pressed
+                  ? theme.colors.surfaceSubtle
+                  : 'transparent',
               },
             ]}>
             <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
@@ -240,7 +268,15 @@ export function ProfileScreen({navigation}: Props) {
             accessibilityRole="button"
             onPress={signOut}
             testID="signout-row"
-            style={[styles.rowItemLast, {padding: theme.spacing.md}]}>
+            style={({pressed}) => [
+              styles.rowItemLast,
+              {
+                padding: theme.spacing.md,
+                backgroundColor: pressed
+                  ? theme.colors.dangerTint
+                  : 'transparent',
+              },
+            ]}>
             <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
               <View
                 style={[
@@ -273,18 +309,26 @@ const styles = StyleSheet.create({
   editPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
     borderWidth: StyleSheet.hairlineWidth,
   },
   hero: {
     alignItems: 'center',
   },
   avatar: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    borderWidth: 3,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 2,
+  },
+  avatarFallback: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   heroText: {
     alignItems: 'center',

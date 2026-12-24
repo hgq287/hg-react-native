@@ -9,6 +9,7 @@ import type {AuthStackParamList} from '@navigation/types';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
 import {
+  BrandMark,
   Button,
   Card,
   ErrorBanner,
@@ -54,22 +55,33 @@ export function SignInScreen({navigation}: Props) {
   };
 
   return (
-    <Screen scroll keyboardAware padded={false} edges={['left', 'right']}>
+    <Screen
+      scroll
+      keyboardAware
+      padded={false}
+      edges={['left', 'right', 'bottom']}>
       <HeaderBar title={t('auth.signInButton')} showBack />
       <View
         style={[
           styles.body,
           {
             paddingHorizontal: theme.spacing.lg,
-            paddingVertical: theme.spacing.xl,
+            paddingTop: theme.spacing.xl,
+            paddingBottom: theme.spacing.xxl,
             gap: theme.spacing.lg,
           },
         ]}>
-        <View style={{gap: theme.spacing.xxs}}>
-          <Text variant="title">{t('auth.signInTitle')}</Text>
-          <Text variant="subtitle" tone="secondary">
-            {t('auth.signInSubtitle')}
-          </Text>
+        <View style={[styles.heroBlock, {gap: theme.spacing.sm}]}>
+          <BrandMark
+            size={44}
+            ringColor={theme.isDark ? 'rgba(255, 255, 255, 0.18)' : undefined}
+          />
+          <View style={{gap: theme.spacing.xxs}}>
+            <Text variant="title">{t('auth.signInTitle')}</Text>
+            <Text variant="subtitle" tone="secondary">
+              {t('auth.signInSubtitle')}
+            </Text>
+          </View>
         </View>
 
         {config.features.enableMockBanner ? (
@@ -78,9 +90,11 @@ export function SignInScreen({navigation}: Props) {
               styles.hintPill,
               {
                 backgroundColor: theme.colors.infoTint,
+                borderColor: theme.colors.border,
                 borderRadius: theme.radii.md,
-                padding: theme.spacing.sm,
-                gap: theme.spacing.xs,
+                paddingHorizontal: theme.spacing.sm + 2,
+                paddingVertical: theme.spacing.sm,
+                gap: theme.spacing.xs + 2,
               },
             ]}>
             <Icon name="info" size={16} color={theme.colors.info} />
@@ -161,7 +175,7 @@ export function SignInScreen({navigation}: Props) {
           </Formik>
         </Card>
 
-        <View style={[styles.footerRow, {gap: theme.spacing.xxs}]}>
+        <View style={[styles.footerRow, {gap: theme.spacing.xxs + 2}]}>
           <Text variant="body" tone="muted">
             {t('auth.noAccountPrompt')}
           </Text>
@@ -180,9 +194,13 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
   },
+  heroBlock: {
+    alignItems: 'flex-start',
+  },
   hintPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: StyleSheet.hairlineWidth,
   },
   flexText: {
     flex: 1,

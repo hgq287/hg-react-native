@@ -1,132 +1,192 @@
 import React from 'react';
-import {
-  Image,
-  ImageBackground,
-  StatusBar,
-  StyleSheet,
-  View,
-} from 'react-native';
+import {Image, StatusBar, StyleSheet, View} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 
 import type {AuthStackParamList} from '@navigation/types';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
-import {Button, Text} from '@shared/ui';
+import {BrandMark, Button, Icon, Text} from '@shared/ui';
 
 const backdropImage = require('@assets/images/unsplash-backgound.png');
-const logoImage = require('@assets/images/logo.png');
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
 
 export function WelcomeScreen({navigation}: Props) {
   const {theme} = useTheme();
   const {t} = useTranslation();
+  const insets = useSafeAreaInsets();
 
   return (
-    <ImageBackground
-      source={backdropImage}
-      style={styles.background}
-      resizeMode="cover">
+    <View style={styles.root}>
       <StatusBar barStyle="light-content" />
-      <View style={[styles.scrim, {backgroundColor: theme.colors.scrimStrong}]}>
-        <SafeAreaView style={styles.safeArea}>
-          <View
-            style={[
-              styles.brandWrap,
-              {
-                paddingHorizontal: theme.spacing.xl,
-                paddingTop: theme.spacing.xxl,
-              },
-            ]}>
-            <View
-              style={[
-                styles.logoBadge,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderRadius: theme.radii.xl,
-                },
-                theme.shadows.elevated,
-              ]}>
-              <Image
-                source={logoImage}
-                style={styles.logo}
-                resizeMode="contain"
-              />
-            </View>
-          </View>
+      <Image
+        source={backdropImage}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
+      />
+      <Svg
+        style={StyleSheet.absoluteFill}
+        width="100%"
+        height="100%"
+        preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id="welcomeScrim" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0%" stopColor="#0C0E12" stopOpacity="0.86" />
+            <Stop offset="48%" stopColor="#12141A" stopOpacity="0.54" />
+            <Stop offset="100%" stopColor="#0C0E12" stopOpacity="0.92" />
+          </LinearGradient>
+        </Defs>
+        <Rect
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          fill="url(#welcomeScrim)"
+        />
+      </Svg>
 
-          <View
-            style={[
-              styles.bottomSheet,
-              {
-                backgroundColor: theme.colors.surface,
-                borderTopLeftRadius: theme.radii.xl,
-                borderTopRightRadius: theme.radii.xl,
-                paddingHorizontal: theme.spacing.xl,
-                paddingTop: theme.spacing.xl,
-                paddingBottom: theme.spacing.xxl,
-                gap: theme.spacing.md,
-              },
-              theme.shadows.elevated,
-            ]}>
-            <View style={{gap: theme.spacing.xs}}>
-              <Text variant="display">{t('welcome.title')}</Text>
-              <Text variant="subtitle" tone="secondary">
-                {t('welcome.subtitle')}
+      <View style={styles.layout}>
+        <View
+          style={[
+            styles.topArea,
+            {
+              paddingTop: insets.top + theme.spacing.lg,
+              paddingHorizontal: theme.spacing.xl,
+            },
+          ]}>
+          <View style={styles.brandRow}>
+            <BrandMark size={48} ringColor="rgba(255, 255, 255, 0.2)" />
+            <View style={styles.brandMeta}>
+              <Text variant="heading" tone="onDark">
+                HG Starter
+              </Text>
+              <Text variant="caption" tone="onDarkMuted">
+                React Native Template
               </Text>
             </View>
+          </View>
 
-            <View style={{gap: theme.spacing.sm, marginTop: theme.spacing.xs}}>
-              <Button
-                label={t('welcome.signIn')}
-                onPress={() => navigation.navigate('SignIn')}
-                variant="primary"
-                size="lg"
-                fullWidth
-                testID="welcome-signin-btn"
-              />
-              <Button
-                label={t('welcome.createAccount')}
-                onPress={() => navigation.navigate('SignUp')}
-                variant="secondary"
-                size="lg"
-                fullWidth
-                testID="welcome-signup-btn"
-              />
+          <View style={[styles.chipRow, {marginTop: theme.spacing.xl}]}>
+            <View style={styles.glassChip}>
+              <Icon name="shield" size={13} color={theme.colors.onDark} />
+              <Text variant="caption" tone="onDark">
+                Auth & Token Refresh
+              </Text>
+            </View>
+            <View style={styles.glassChip}>
+              <Icon name="sparkles" size={13} color={theme.colors.onDark} />
+              <Text variant="caption" tone="onDark">
+                Light & Dark
+              </Text>
             </View>
           </View>
-        </SafeAreaView>
+        </View>
+
+        <View
+          style={[
+            styles.bottomSheet,
+            {
+              backgroundColor: theme.colors.surface,
+              borderTopLeftRadius: theme.radii.xxl,
+              borderTopRightRadius: theme.radii.xxl,
+              paddingHorizontal: theme.spacing.xl,
+              paddingTop: theme.spacing.md,
+              paddingBottom:
+                Math.max(insets.bottom, theme.spacing.lg) + theme.spacing.md,
+              gap: theme.spacing.md,
+            },
+            theme.shadows.elevated,
+          ]}>
+          <View
+            style={[
+              styles.sheetHandle,
+              {backgroundColor: theme.colors.borderStrong},
+            ]}
+          />
+
+          <View style={{gap: theme.spacing.xs}}>
+            <Text variant="display">{t('welcome.title')}</Text>
+            <Text variant="subtitle" tone="secondary">
+              {t('welcome.subtitle')}
+            </Text>
+          </View>
+
+          <View
+            style={[
+              styles.actions,
+              {gap: theme.spacing.sm, marginTop: theme.spacing.xs},
+            ]}>
+            <Button
+              label={t('welcome.signIn')}
+              onPress={() => navigation.navigate('SignIn')}
+              size="lg"
+              fullWidth
+              testID="welcome-signin-btn"
+            />
+            <Button
+              label={t('welcome.createAccount')}
+              onPress={() => navigation.navigate('SignUp')}
+              variant="outline"
+              size="lg"
+              fullWidth
+              testID="welcome-signup-btn"
+            />
+          </View>
+        </View>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
+  root: {
     flex: 1,
+    backgroundColor: '#0C0E12',
   },
-  scrim: {
-    flex: 1,
-  },
-  safeArea: {
+  layout: {
     flex: 1,
     justifyContent: 'space-between',
   },
-  brandWrap: {
+  topArea: {
     alignItems: 'flex-start',
   },
-  logoBadge: {
-    width: 68,
-    height: 68,
+  brandRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
   },
-  logo: {
-    width: 48,
-    height: 48,
+  brandMeta: {
+    gap: 1,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  glassChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   bottomSheet: {
+    width: '100%',
+  },
+  sheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 4,
+  },
+  actions: {
     width: '100%',
   },
 });

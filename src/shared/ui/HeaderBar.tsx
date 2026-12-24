@@ -53,10 +53,12 @@ export function HeaderBar({
             accessibilityLabel="Go back"
             onPress={handleBack}
             hitSlop={10}
-            style={[
+            style={({pressed}) => [
               styles.backButton,
               {
-                backgroundColor: theme.colors.surfaceSubtle,
+                backgroundColor: pressed
+                  ? theme.colors.surfacePressed
+                  : theme.colors.surfaceSubtle,
                 borderRadius: theme.radii.full,
               },
             ]}>
@@ -87,7 +89,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   side: {
-    width: 40,
+    width: 48,
     alignItems: 'flex-start',
     justifyContent: 'center',
   },
@@ -99,8 +101,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backButton: {
-    width: 34,
-    height: 34,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },

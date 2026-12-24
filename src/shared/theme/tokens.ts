@@ -16,13 +16,14 @@ export const radii = {
   md: 12,
   lg: 16,
   xl: 20,
+  xxl: 28,
   full: 999,
 } as const;
 
 export const fonts = {
   light: 'Lato-Light',
   regular: 'Lato-Regular',
-  medium: 'Lato-Medium',
+  medium: 'Lato-Semibold',
   semibold: 'Lato-Semibold',
   bold: 'Lato-Bold',
 } as const;
@@ -42,20 +43,20 @@ export const typography: Record<TypographyVariant, TextStyle> = {
   display: {
     fontFamily: fonts.bold,
     fontSize: 30,
-    lineHeight: 36,
-    letterSpacing: -0.4,
+    lineHeight: 37,
+    letterSpacing: -0.5,
   },
   title: {
     fontFamily: fonts.bold,
     fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.25,
+    lineHeight: 31,
+    letterSpacing: -0.3,
   },
   heading: {
     fontFamily: fonts.semibold,
     fontSize: 18,
     lineHeight: 24,
-    letterSpacing: -0.1,
+    letterSpacing: -0.15,
   },
   subtitle: {
     fontFamily: fonts.regular,
@@ -68,7 +69,7 @@ export const typography: Record<TypographyVariant, TextStyle> = {
     lineHeight: 22,
   },
   bodyMedium: {
-    fontFamily: fonts.medium,
+    fontFamily: fonts.semibold,
     fontSize: 15,
     lineHeight: 22,
   },
@@ -86,7 +87,7 @@ export const typography: Record<TypographyVariant, TextStyle> = {
     fontFamily: fonts.semibold,
     fontSize: 11,
     lineHeight: 14,
-    letterSpacing: 0.7,
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
 };
@@ -95,10 +96,10 @@ export const shadows: Record<'none' | 'card' | 'elevated', ViewStyle> = {
   none: {},
   card: Platform.select({
     ios: {
-      shadowColor: '#0F172A',
+      shadowColor: '#141413',
       shadowOffset: {width: 0, height: 2},
-      shadowOpacity: 0.05,
-      shadowRadius: 8,
+      shadowOpacity: 0.045,
+      shadowRadius: 10,
     },
     android: {
       elevation: 2,
@@ -107,13 +108,13 @@ export const shadows: Record<'none' | 'card' | 'elevated', ViewStyle> = {
   }) as ViewStyle,
   elevated: Platform.select({
     ios: {
-      shadowColor: '#0F172A',
-      shadowOffset: {width: 0, height: 8},
+      shadowColor: '#141413',
+      shadowOffset: {width: 0, height: 10},
       shadowOpacity: 0.1,
-      shadowRadius: 18,
+      shadowRadius: 24,
     },
     android: {
-      elevation: 5,
+      elevation: 6,
     },
     default: {},
   }) as ViewStyle,

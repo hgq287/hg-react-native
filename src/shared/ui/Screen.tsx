@@ -4,6 +4,7 @@ import {
   Platform,
   ScrollView,
   StatusBar,
+  StatusBarStyle,
   StyleSheet,
   View,
   ViewStyle,
@@ -18,6 +19,7 @@ export type ScreenProps = {
   keyboardAware?: boolean;
   padded?: boolean;
   edges?: Edge[];
+  statusBarStyle?: StatusBarStyle;
   style?: ViewStyle;
   contentStyle?: ViewStyle;
 };
@@ -28,10 +30,13 @@ export function Screen({
   keyboardAware = false,
   padded = true,
   edges = ['top', 'left', 'right'],
+  statusBarStyle,
   style,
   contentStyle,
 }: ScreenProps) {
   const {theme, isDark} = useTheme();
+  const resolvedBarStyle: StatusBarStyle =
+    statusBarStyle ?? (isDark ? 'light-content' : 'dark-content');
 
   const body = scroll ? (
     <ScrollView
@@ -65,7 +70,7 @@ export function Screen({
     <SafeAreaView
       edges={edges}
       style={[styles.flex, {backgroundColor: theme.colors.canvas}, style]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <StatusBar barStyle={resolvedBarStyle} />
       {keyboardAware ? (
         <KeyboardAvoidingView
           style={styles.flex}

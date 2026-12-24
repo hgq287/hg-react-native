@@ -11,7 +11,8 @@ import {useTheme} from '@shared/theme';
 import {Icon, IconName} from './icons/Icon';
 import {Text, TextTone} from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export type ButtonProps = {
@@ -20,6 +21,7 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   icon?: IconName;
+  rightIcon?: IconName;
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
@@ -33,6 +35,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   icon,
+  rightIcon,
   loading = false,
   disabled = false,
   fullWidth = false,
@@ -53,7 +56,11 @@ export function Button({
       case 'primary':
         return pressed ? theme.colors.primaryPressed : theme.colors.primary;
       case 'secondary':
-        return pressed ? theme.colors.surfacePressed : theme.colors.surface;
+        return pressed
+          ? theme.colors.surfacePressed
+          : theme.colors.surfaceSubtle;
+      case 'outline':
+        return pressed ? theme.colors.surfaceSubtle : theme.colors.surface;
       case 'danger':
         return pressed ? theme.colors.danger : theme.colors.dangerTint;
       case 'ghost':
@@ -63,6 +70,9 @@ export function Button({
 
   const borderByVariant = (): string => {
     if (variant === 'secondary') {
+      return theme.colors.border;
+    }
+    if (variant === 'outline') {
       return theme.colors.borderStrong;
     }
     if (variant === 'danger') {
@@ -71,9 +81,13 @@ export function Button({
     return 'transparent';
   };
 
+  const hasBorder =
+    variant === 'secondary' || variant === 'outline' || variant === 'danger';
+
   const textToneByVariant: Record<ButtonVariant, TextTone> = {
     primary: 'onPrimary',
     secondary: 'primary',
+    outline: 'primary',
     ghost: 'accent',
     danger: 'danger',
   };
@@ -81,6 +95,7 @@ export function Button({
   const iconColorByVariant: Record<ButtonVariant, string> = {
     primary: theme.colors.onPrimary,
     secondary: theme.colors.textPrimary,
+    outline: theme.colors.textPrimary,
     ghost: theme.colors.primary,
     danger: theme.colors.danger,
   };
@@ -97,12 +112,15 @@ export function Button({
         {
           minHeight: heightMap[size],
           borderRadius: theme.radii.md,
-          paddingHorizontal: theme.spacing.lg,
+          paddingHorizontal:
+            size === 'sm' ? theme.spacing.md : theme.spacing.lg,
           backgroundColor: bgByVariant(pressed),
           borderColor: borderByVariant(),
-          borderWidth: variant === 'secondary' || variant === 'danger' ? 1 : 0,
+          borderWidth: hasBorder ? 1 : 0,
           opacity: isDisabled ? 0.55 : 1,
+          transform: [{scale: pressed && !isDisabled ? 0.985 : 1}],
         },
+        variant === 'primary' && !isDisabled && theme.shadows.card,
         fullWidth && styles.fullWidth,
         style,
       ]}>
@@ -122,6 +140,13 @@ export function Button({
             tone={textToneByVariant[variant]}>
             {label}
           </Text>
+          {rightIcon ? (
+            <Icon
+              name={rightIcon}
+              size={18}
+              color={iconColorByVariant[variant]}
+            />
+          ) : null}
         </View>
       )}
     </Pressable>

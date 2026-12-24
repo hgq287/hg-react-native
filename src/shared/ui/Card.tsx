@@ -22,13 +22,15 @@ export function Card({
       {...rest}
       style={[
         styles.base,
+        theme.isDark ? styles.darkBorder : styles.lightBorder,
         {
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
           borderRadius: theme.radii.lg,
         },
         padded && {padding: theme.spacing.md},
-        elevated ? theme.shadows.elevated : theme.shadows.card,
+        !theme.isDark &&
+          (elevated ? theme.shadows.elevated : theme.shadows.card),
         style,
       ]}>
       {children}
@@ -37,7 +39,11 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  base: {
+  base: {},
+  lightBorder: {
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  darkBorder: {
+    borderWidth: 1,
   },
 });

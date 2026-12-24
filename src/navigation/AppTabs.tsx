@@ -25,16 +25,28 @@ const NotificationsStack =
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 
 function HomeNavigator() {
+  const {theme, isDark} = useTheme();
   return (
-    <HomeStack.Navigator screenOptions={{headerShown: false}}>
+    <HomeStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        statusBarStyle: isDark ? 'light' : 'dark',
+        contentStyle: {backgroundColor: theme.colors.canvas},
+      }}>
       <HomeStack.Screen name="Home" component={HomeScreen} />
     </HomeStack.Navigator>
   );
 }
 
 function NotificationsNavigator() {
+  const {theme, isDark} = useTheme();
   return (
-    <NotificationsStack.Navigator screenOptions={{headerShown: false}}>
+    <NotificationsStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        statusBarStyle: isDark ? 'light' : 'dark',
+        contentStyle: {backgroundColor: theme.colors.canvas},
+      }}>
       <NotificationsStack.Screen
         name="Notifications"
         component={NotificationsScreen}
@@ -44,8 +56,14 @@ function NotificationsNavigator() {
 }
 
 function ProfileNavigator() {
+  const {theme, isDark} = useTheme();
   return (
-    <ProfileStack.Navigator screenOptions={{headerShown: false}}>
+    <ProfileStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        statusBarStyle: isDark ? 'light' : 'dark',
+        contentStyle: {backgroundColor: theme.colors.canvas},
+      }}>
       <ProfileStack.Screen name="Profile" component={ProfileScreen} />
       <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     </ProfileStack.Navigator>
@@ -63,10 +81,18 @@ function TabIcon({
 }) {
   const {theme} = useTheme();
   return (
-    <View style={styles.iconWrap}>
+    <View
+      style={[
+        styles.iconPill,
+        focused && {
+          backgroundColor: theme.colors.primaryTint,
+          borderRadius: theme.radii.full,
+        },
+      ]}>
       <Icon
         name={name}
-        size={22}
+        size={21}
+        strokeWidth={focused ? 2 : 1.7}
         color={focused ? theme.colors.primary : theme.colors.textMuted}
       />
       {showDot ? (
@@ -89,6 +115,7 @@ export default function AppTabs() {
   const {t} = useTranslation();
   const insets = useSafeAreaInsets();
   const {unreadCount} = useNotifications();
+  const bottomPad = Math.max(insets.bottom, 10);
 
   return (
     <Tab.Navigator
@@ -96,14 +123,19 @@ export default function AppTabs() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarLabelStyle: theme.typography.caption,
+        tabBarLabelStyle: {
+          fontFamily: theme.fonts.semibold,
+          fontSize: 11,
+          lineHeight: 14,
+          marginTop: 2,
+        },
         tabBarStyle: {
           backgroundColor: theme.colors.tabBarBg,
           borderTopColor: theme.colors.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          paddingTop: 6,
-          paddingBottom: Math.max(insets.bottom, 8),
-          height: 58 + Math.max(insets.bottom, 8),
+          borderTopWidth: theme.isDark ? 1 : StyleSheet.hairlineWidth,
+          paddingTop: 8,
+          paddingBottom: bottomPad,
+          height: 62 + bottomPad,
         },
       }}>
       <Tab.Screen
@@ -137,14 +169,16 @@ export default function AppTabs() {
 }
 
 const styles = StyleSheet.create({
-  iconWrap: {
+  iconPill: {
+    width: 44,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dot: {
     position: 'absolute',
-    top: -1,
-    right: -3,
+    top: 3,
+    right: 8,
     width: 8,
     height: 8,
     borderRadius: 4,

@@ -29,8 +29,8 @@ export function ForgotPasswordScreen({navigation}: Props) {
   const {theme} = useTheme();
   const {t} = useTranslation();
   const {forgotPassword} = useAuthActions();
-  const [formError, setFormError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const validationSchema = useMemo(() => createForgotPasswordSchema(t), [t]);
 
@@ -47,14 +47,19 @@ export function ForgotPasswordScreen({navigation}: Props) {
   };
 
   return (
-    <Screen scroll keyboardAware padded={false} edges={['left', 'right']}>
+    <Screen
+      scroll
+      keyboardAware
+      padded={false}
+      edges={['left', 'right', 'bottom']}>
       <HeaderBar title={t('auth.forgotTitle')} showBack />
       <View
         style={[
           styles.body,
           {
             paddingHorizontal: theme.spacing.lg,
-            paddingVertical: theme.spacing.xl,
+            paddingTop: theme.spacing.xl,
+            paddingBottom: theme.spacing.xxl,
             gap: theme.spacing.lg,
           },
         ]}>
@@ -91,7 +96,7 @@ export function ForgotPasswordScreen({navigation}: Props) {
             <Button
               label={t('auth.backToSignIn')}
               onPress={() => navigation.navigate('SignIn')}
-              variant="secondary"
+              variant="outline"
               fullWidth
             />
           </Card>
@@ -117,6 +122,7 @@ export function ForgotPasswordScreen({navigation}: Props) {
                     leadingIcon="mail"
                     keyboardType="email-address"
                     autoCapitalize="none"
+                    autoCorrect={false}
                     value={values.email}
                     onChangeText={handleChange('email')}
                     onBlur={handleBlur('email')}

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {
   FlatList,
   Pressable,
@@ -12,11 +12,13 @@ import {isAppError} from '@core/errors/appError';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
 import {
+  Badge,
   Button,
   Card,
   EmptyState,
   ErrorBanner,
   Icon,
+  ItemsEmptyIllustration,
   LoadingView,
   Screen,
   Text,
@@ -44,6 +46,11 @@ export function HomeScreen() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
+
+  const doneCount = useMemo(
+    () => items.filter(item => item.status === 'done').length,
+    [items],
+  );
 
   const handleAdd = async () => {
     const trimmed = title.trim();
@@ -75,7 +82,7 @@ export function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel={isDone ? 'Mark open' : 'Mark done'}
             onPress={() => toggleStatus(item)}
-            hitSlop={8}
+            hitSlop={10}
             style={[
               styles.checkCircle,
               {
@@ -91,26 +98,18 @@ export function HomeScreen() {
             ) : null}
           </Pressable>
 
-          <View style={[styles.flex, {gap: theme.spacing.xxs}]}>
+          <View style={[styles.flex, {gap: theme.spacing.xs}]}>
             <Text
               variant="bodyMedium"
               tone={isDone ? 'muted' : 'primary'}
               style={isDone ? styles.doneText : undefined}>
               {item.title}
             </Text>
-            <View style={[styles.metaRow, {gap: theme.spacing.xs}]}>
-              <View
-                style={[
-                  styles.pill,
-                  {
-                    backgroundColor: theme.colors.primaryTint,
-                    borderRadius: theme.radii.full,
-                  },
-                ]}>
-                <Text variant="caption" tone="accent">
-                  {item.category}
-                </Text>
-              </View>
+            <View style={styles.metaRow}>
+              <Badge
+                label={item.category}
+                tone={isDone ? 'neutral' : 'accent'}
+              />
             </View>
           </View>
 
@@ -120,10 +119,12 @@ export function HomeScreen() {
             onPress={() => deleteItem(item.id)}
             hitSlop={8}
             testID={`delete-item-${item.id}`}
-            style={[
+            style={({pressed}) => [
               styles.iconButton,
               {
-                backgroundColor: theme.colors.surfaceSubtle,
+                backgroundColor: pressed
+                  ? theme.colors.dangerTint
+                  : theme.colors.surfaceSubtle,
                 borderRadius: theme.radii.sm,
               },
             ]}>
@@ -167,92 +168,40 @@ export function HomeScreen() {
         }
         ListHeaderComponent={
           <View style={{gap: theme.spacing.md, marginBottom: theme.spacing.md}}>
-            <View style={styles.headerTop}>
+            <View style={[styles.headerTop, {gap: theme.spacing.sm}]}>
               <View style={[styles.flex, {gap: theme.spacing.xxs}]}>
                 <Text variant="title">{t('home.greeting')}</Text>
                 <Text variant="subtitle" tone="secondary">
                   {t('home.subtitle')}
                 </Text>
               </View>
-
-              {config.features.enableMockBanner ? (
-                <View
-                  style={[
-                    styles.envPill,
-                    {
-                      backgroundColor: theme.colors.primaryTint,
-                      borderRadius: theme.radii.full,
-                      gap: theme.spacing.xxs,
-                    },
-                  ]}>
-                  <Icon
-                    name="sparkles"
-                    size={13}
-                    color={theme.colors.primary}
-                  />
-                  <Text variant="caption" tone="accent">
-                    {t('home.envBadge', {env: config.appEnv})}
-                  </Text>
-                </View>
-              ) : null}
             </View>
 
-            <Card>
-              <View style={styles.summaryRow}>
-                <View style={styles.summaryTitle}>
-                  <Text variant="overline" tone="muted">
-                    {t('home.greeting')}
-                  </Text>
-                  <Text variant="heading">
-                    {t('home.itemsCount', {count: items.length})}
-                  </Text>
-                </View>
-                <Button
-                  label={composerOpen ? t('common.cancel') : t('home.addItem')}
-                  icon={composerOpen ? 'close' : 'plus'}
-                  variant={composerOpen ? 'secondary' : 'primary'}
-                  size="sm"
-                  onPress={() => setComposerOpen(prev => !prev)}
-                  testID="toggle-add-item-btn"
+            <View style={[styles.badgeRow, {gap: theme.spacing.xs}]}>
+              <Badge
+                label={t('home.envBadge', {env: config.appEnv})}
+                tone="accent"
+                dot
+              />
+              {config.features.enableMockBanner ? (
+                <Badge
+                  label={t('home.mockBadge')}
+                  tone="info"
+                  icon="sparkles"
                 />
-              </View>
-
-              {composerOpen ? (
-                <View
-                  style={[
-                    styles.composer,
-                    {
-                      borderTopColor: theme.colors.border,
-                      marginTop: theme.spacing.md,
-                      paddingTop: theme.spacing.md,
-                      gap: theme.spacing.sm,
-                    },
-                  ]}>
-                  <TextInput
-                    label={t('home.itemTitleLabel')}
-                    placeholder={t('home.itemTitlePlaceholder')}
-                    value={title}
-                    onChangeText={setTitle}
-                    testID="new-item-title-input"
-                  />
-                  <TextInput
-                    label={t('home.itemCategoryLabel')}
-                    placeholder={t('home.itemCategoryPlaceholder')}
-                    value={category}
-                    onChangeText={setCategory}
-                  />
-                  <Button
-                    label={t('common.save')}
-                    icon="check"
-                    onPress={handleAdd}
-                    loading={isCreating}
-                    disabled={!title.trim() || isCreating}
-                    fullWidth
-                    testID="save-new-item-btn"
-                  />
-                </View>
               ) : null}
-            </Card>
+              <Badge
+                label={t('home.itemsCount', {count: items.length})}
+                tone="neutral"
+              />
+              {doneCount > 0 ? (
+                <Badge
+                  label={`${doneCount}/${items.length}`}
+                  tone="success"
+                  icon="check"
+                />
+              ) : null}
+            </View>
 
             {error ? (
               <ErrorBanner
@@ -265,11 +214,79 @@ export function HomeScreen() {
                 retryLabel={t('common.retry')}
               />
             ) : null}
+
+            {composerOpen ? (
+              <Card elevated style={{gap: theme.spacing.sm}}>
+                <View style={styles.composerHeader}>
+                  <Text variant="heading">{t('home.newItemTitle')}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common.cancel')}
+                    onPress={() => setComposerOpen(false)}
+                    hitSlop={10}
+                    style={[
+                      styles.closeButton,
+                      {
+                        backgroundColor: theme.colors.surfaceSubtle,
+                        borderRadius: theme.radii.full,
+                      },
+                    ]}>
+                    <Icon
+                      name="close"
+                      size={16}
+                      color={theme.colors.textSecondary}
+                    />
+                  </Pressable>
+                </View>
+
+                <TextInput
+                  label={t('home.itemTitleLabel')}
+                  placeholder={t('home.itemTitlePlaceholder')}
+                  value={title}
+                  onChangeText={setTitle}
+                  testID="new-item-title-input"
+                />
+                <TextInput
+                  label={t('home.itemCategoryLabel')}
+                  placeholder={t('home.itemCategoryPlaceholder')}
+                  value={category}
+                  onChangeText={setCategory}
+                  testID="new-item-category-input"
+                />
+                <View style={[styles.composerActions, {gap: theme.spacing.xs}]}>
+                  <Button
+                    label={t('common.cancel')}
+                    variant="outline"
+                    size="sm"
+                    onPress={() => setComposerOpen(false)}
+                    style={styles.flex}
+                  />
+                  <Button
+                    label={t('common.save')}
+                    icon="check"
+                    size="sm"
+                    onPress={handleAdd}
+                    loading={isCreating}
+                    disabled={!title.trim() || isCreating}
+                    style={styles.flex}
+                    testID="save-new-item-btn"
+                  />
+                </View>
+              </Card>
+            ) : (
+              <Button
+                label={t('home.addItem')}
+                icon="plus"
+                onPress={() => setComposerOpen(true)}
+                fullWidth
+                testID="toggle-add-item-btn"
+              />
+            )}
           </View>
         }
         ListEmptyComponent={
           <EmptyState
-            icon="inbox"
+            illustration={<ItemsEmptyIllustration />}
             title={t('home.emptyTitle')}
             subtitle={t('home.emptySubtitle')}
           />
@@ -286,28 +303,15 @@ const styles = StyleSheet.create({
   listContent: {
     flexGrow: 1,
   },
-  summaryTitle: {
-    gap: 2,
-  },
   headerTop: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 12,
   },
-  envPill: {
+  badgeRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  composer: {
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
   itemRow: {
     flexDirection: 'row',
@@ -316,7 +320,7 @@ const styles = StyleSheet.create({
   checkCircle: {
     width: 24,
     height: 24,
-    borderWidth: 1.5,
+    borderWidth: 1.75,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -327,14 +331,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  pill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
   iconButton: {
     width: 34,
     height: 34,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  composerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  closeButton: {
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  composerActions: {
+    flexDirection: 'row',
+    marginTop: 4,
   },
 });
