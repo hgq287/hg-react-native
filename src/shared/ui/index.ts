@@ -32,3 +32,29 @@ export {Text} from './Text';
 export type {TextProps, TextTone} from './Text';
 export {TextInput} from './TextInput';
 export type {TextInputProps} from './TextInput';
+export {
+  animateNextLayout,
+  FadeInView,
+  motionDurations,
+  motionEasing,
+  motionSprings,
+  motionStagger,
+  PULL_THRESHOLD,
+  PullToRefreshIndicator,
+  RefreshableFlatList,
+  RefreshableScrollView,
+  ScalePressable,
+  Skeleton,
+  SkeletonCard,
+  SkeletonList,
+  usePullToRefresh,
+  useReducedMotion,
+} from './motion';
+export type {
+  FadeInViewProps,
+  PullToRefreshIndicatorProps,
+  RefreshableFlatListProps,
+  RefreshableScrollViewProps,
+  ScalePressableProps,
+  SkeletonProps,
+} from './motion';

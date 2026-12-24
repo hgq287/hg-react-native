@@ -4,7 +4,15 @@ import {StyleSheet, View} from 'react-native';
 import {useContainer} from '@app/ContainerContext';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
-import {Badge, Card, HeaderBar, Icon, Screen, Text} from '@shared/ui';
+import {
+  Badge,
+  Card,
+  FadeInView,
+  HeaderBar,
+  Icon,
+  Screen,
+  Text,
+} from '@shared/ui';
 
 function InfoRow({
   label,
@@ -63,76 +71,82 @@ export function SettingsScreen() {
           paddingVertical: theme.spacing.lg,
           gap: theme.spacing.lg,
         }}>
-        <Card>
-          <View
-            style={[
-              styles.sectionHeader,
-              {gap: theme.spacing.xs, marginBottom: theme.spacing.xs},
-            ]}>
+        <FadeInView offsetY={12}>
+          <Card>
             <View
               style={[
-                styles.sectionIcon,
-                {
-                  backgroundColor: theme.colors.primaryTint,
-                  borderRadius: theme.radii.sm,
-                },
+                styles.sectionHeader,
+                {gap: theme.spacing.xs, marginBottom: theme.spacing.xs},
               ]}>
-              <Icon name="shield" size={16} color={theme.colors.primary} />
+              <View
+                style={[
+                  styles.sectionIcon,
+                  {
+                    backgroundColor: theme.colors.primaryTint,
+                    borderRadius: theme.radii.sm,
+                  },
+                ]}>
+                <Icon name="shield" size={16} color={theme.colors.primary} />
+              </View>
+              <Text variant="overline" tone="muted">
+                {t('settings.environmentSection')}
+              </Text>
             </View>
-            <Text variant="overline" tone="muted">
-              {t('settings.environmentSection')}
-            </Text>
-          </View>
-          <InfoRow
-            label={t('settings.appEnv')}
-            value={config.appEnv}
-            badgeTone="accent"
-          />
-          <InfoRow label={t('settings.apiUrl')} value={config.apiUrl} />
-          <InfoRow label={t('settings.appVersion')} value="1.0.0" last />
-        </Card>
+            <InfoRow
+              label={t('settings.appEnv')}
+              value={config.appEnv}
+              badgeTone="accent"
+            />
+            <InfoRow label={t('settings.apiUrl')} value={config.apiUrl} />
+            <InfoRow label={t('settings.appVersion')} value="1.0.0" last />
+          </Card>
+        </FadeInView>
 
-        <Card>
-          <View
-            style={[
-              styles.sectionHeader,
-              {gap: theme.spacing.xs, marginBottom: theme.spacing.xs},
-            ]}>
+        <FadeInView delay={55} offsetY={12}>
+          <Card>
             <View
               style={[
-                styles.sectionIcon,
-                {
-                  backgroundColor: theme.colors.primaryTint,
-                  borderRadius: theme.radii.sm,
-                },
+                styles.sectionHeader,
+                {gap: theme.spacing.xs, marginBottom: theme.spacing.xs},
               ]}>
-              <Icon name="sparkles" size={16} color={theme.colors.primary} />
+              <View
+                style={[
+                  styles.sectionIcon,
+                  {
+                    backgroundColor: theme.colors.primaryTint,
+                    borderRadius: theme.radii.sm,
+                  },
+                ]}>
+                <Icon name="sparkles" size={16} color={theme.colors.primary} />
+              </View>
+              <Text variant="overline" tone="muted">
+                {t('settings.featureFlagsSection')}
+              </Text>
             </View>
-            <Text variant="overline" tone="muted">
-              {t('settings.featureFlagsSection')}
-            </Text>
-          </View>
-          <InfoRow
-            label={t('settings.crashReporting')}
-            value={onOff(config.features.enableCrashReporting)}
-            badgeTone={
-              config.features.enableCrashReporting ? 'success' : 'neutral'
-            }
-          />
-          <InfoRow
-            label={t('settings.mockBanner')}
-            value={onOff(config.features.enableMockBanner)}
-            badgeTone={config.features.enableMockBanner ? 'success' : 'neutral'}
-          />
-          <InfoRow
-            label={t('settings.forgotPassword')}
-            value={onOff(config.features.enableForgotPassword)}
-            badgeTone={
-              config.features.enableForgotPassword ? 'success' : 'neutral'
-            }
-            last
-          />
-        </Card>
+            <InfoRow
+              label={t('settings.crashReporting')}
+              value={onOff(config.features.enableCrashReporting)}
+              badgeTone={
+                config.features.enableCrashReporting ? 'success' : 'neutral'
+              }
+            />
+            <InfoRow
+              label={t('settings.mockBanner')}
+              value={onOff(config.features.enableMockBanner)}
+              badgeTone={
+                config.features.enableMockBanner ? 'success' : 'neutral'
+              }
+            />
+            <InfoRow
+              label={t('settings.forgotPassword')}
+              value={onOff(config.features.enableForgotPassword)}
+              badgeTone={
+                config.features.enableForgotPassword ? 'success' : 'neutral'
+              }
+              last
+            />
+          </Card>
+        </FadeInView>
       </View>
     </Screen>
   );

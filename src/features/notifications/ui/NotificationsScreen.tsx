@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 import {isAppError} from '@core/errors/appError';
 import {useTranslation} from '@shared/i18n';
@@ -15,15 +9,20 @@ import {
   Card,
   EmptyState,
   ErrorBanner,
+  FadeInView,
   HeaderBar,
   Icon,
-  LoadingView,
+  motionStagger,
+  RefreshableFlatList,
+  ScalePressable,
+  SkeletonList,
   NotificationsEmptyIllustration,
   Screen,
   Text,
 } from '@shared/ui';
 import {useNotifications} from '../hooks/useNotifications';
 import type {NotificationItem} from '../model/notificationTypes';
+import {animateNextLayout, useReducedMotion} from '@shared/ui';
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -41,81 +40,101 @@ export function NotificationsScreen() {
   const {t} = useTranslation();
   const {items, unreadCount, isLoading, isFetching, error, refetch, markRead} =
     useNotifications();
+  const reducedMotion = useReducedMotion();
 
-  const renderItem = ({item}: {item: NotificationItem}) => (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => {
-        if (!item.read) {
-          markRead(item.id);
-        }
-      }}
-      testID={`notification-${item.id}`}
-      style={({pressed}) => [{opacity: pressed ? 0.88 : 1}]}>
-      <Card
-        style={[
-          styles.cardSpacing,
-          !item.read && styles.unreadCard,
-          !item.read && {borderColor: theme.colors.primary},
-        ]}>
-        <View style={[styles.row, {gap: theme.spacing.sm}]}>
-          <View
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: item.read
-                  ? theme.colors.surfaceSubtle
-                  : theme.colors.primaryTint,
-                borderRadius: theme.radii.full,
-              },
-            ]}>
-            <Icon
-              name={item.read ? 'check-circle' : 'bell'}
-              size={18}
-              color={item.read ? theme.colors.textMuted : theme.colors.primary}
-            />
-          </View>
-
-          <View style={[styles.flex, {gap: theme.spacing.xxs}]}>
-            <View style={styles.titleRow}>
-              <Text
-                variant="bodyMedium"
-                tone={item.read ? 'secondary' : 'primary'}
-                style={styles.flex}
-                numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {formatTimestamp(item.createdAt)}
-              </Text>
-            </View>
-            <Text variant="body" tone="muted">
-              {item.body}
-            </Text>
-          </View>
-
-          {!item.read ? (
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: NotificationItem;
+    index: number;
+  }) => {
+    const card = (
+      <ScalePressable
+        accessibilityRole="button"
+        onPress={() => {
+          if (!item.read) {
+            animateNextLayout(reducedMotion);
+            markRead(item.id);
+          }
+        }}
+        testID={`notification-${item.id}`}
+        scaleTo={0.985}>
+        <Card
+          style={[
+            styles.cardSpacing,
+            !item.read && styles.unreadCard,
+            !item.read && {borderColor: theme.colors.primary},
+          ]}>
+          <View style={[styles.row, {gap: theme.spacing.sm}]}>
             <View
-              testID={`unread-dot-${item.id}`}
               style={[
-                styles.unreadDot,
+                styles.iconCircle,
                 {
-                  backgroundColor: theme.colors.primary,
+                  backgroundColor: item.read
+                    ? theme.colors.surfaceSubtle
+                    : theme.colors.primaryTint,
                   borderRadius: theme.radii.full,
                 },
-              ]}
-            />
-          ) : null}
-        </View>
-      </Card>
-    </Pressable>
-  );
+              ]}>
+              <Icon
+                name={item.read ? 'check-circle' : 'bell'}
+                size={18}
+                color={
+                  item.read ? theme.colors.textMuted : theme.colors.primary
+                }
+              />
+            </View>
+
+            <View style={[styles.flex, {gap: theme.spacing.xxs}]}>
+              <View style={styles.titleRow}>
+                <Text
+                  variant="bodyMedium"
+                  tone={item.read ? 'secondary' : 'primary'}
+                  style={styles.flex}
+                  numberOfLines={1}>
+                  {item.title}
+                </Text>
+                <Text variant="caption" tone="muted">
+                  {formatTimestamp(item.createdAt)}
+                </Text>
+              </View>
+              <Text variant="body" tone="muted">
+                {item.body}
+              </Text>
+            </View>
+
+            {!item.read ? (
+              <View
+                testID={`unread-dot-${item.id}`}
+                style={[
+                  styles.unreadDot,
+                  {
+                    backgroundColor: theme.colors.primary,
+                    borderRadius: theme.radii.full,
+                  },
+                ]}
+              />
+            ) : null}
+          </View>
+        </Card>
+      </ScalePressable>
+    );
+    if (index < 6) {
+      return (
+        <FadeInView delay={index * motionStagger} offsetY={10}>
+          {card}
+        </FadeInView>
+      );
+    }
+    return card;
+  };
 
   if (isLoading) {
     return (
       <Screen padded={false} edges={['left', 'right']}>
         <HeaderBar title={t('notifications.title')} />
-        <LoadingView message={t('common.loading')} />
+        <SkeletonList />
       </Screen>
     );
   }
@@ -131,8 +150,12 @@ export function NotificationsScreen() {
         }
       />
 
-      <FlatList
+      <RefreshableFlatList
         data={items}
+        refreshing={isFetching && !isLoading}
+        onRefresh={() => {
+          refetch();
+        }}
         keyExtractor={item => item.id}
         renderItem={renderItem}
         contentContainerStyle={[
@@ -143,15 +166,6 @@ export function NotificationsScreen() {
             paddingBottom: theme.spacing.xxl,
           },
         ]}
-        refreshControl={
-          <RefreshControl
-            refreshing={isFetching && !isLoading}
-            onRefresh={() => {
-              refetch();
-            }}
-            tintColor={theme.colors.primary}
-          />
-        }
         ListHeaderComponent={
           <View style={{gap: theme.spacing.sm, marginBottom: theme.spacing.sm}}>
             {unreadCount > 0 ? (

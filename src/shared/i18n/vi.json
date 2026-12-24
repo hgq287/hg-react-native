@@ -8,7 +8,10 @@
     "loading": "Đang tải...",
     "offline": "Bạn đang ngoại tuyến. Một số thao tác có thể không hoạt động.",
     "somethingWentWrong": "Đã xảy ra lỗi",
-    "unexpectedError": "Có lỗi không mong muốn. Vui lòng thử lại."
+    "unexpectedError": "Có lỗi không mong muốn. Vui lòng thử lại.",
+    "pullToRefresh": "Kéo xuống để làm mới",
+    "releaseToRefresh": "Thả ra để làm mới",
+    "refreshing": "Đang làm mới..."
   },
   "bootstrap": {
     "loading": "Đang khởi động...",

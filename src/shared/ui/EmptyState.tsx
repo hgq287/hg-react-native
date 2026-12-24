@@ -3,6 +3,7 @@ import {Image, ImageSourcePropType, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '@shared/theme';
 import {Button} from './Button';
+import {FadeInView} from './motion';
 import {Icon, IconName} from './icons/Icon';
 import {Text} from './Text';
 
@@ -28,7 +29,8 @@ export function EmptyState({
   const {theme} = useTheme();
 
   return (
-    <View
+    <FadeInView
+      offsetY={12}
       style={[
         styles.container,
         {
@@ -74,7 +76,7 @@ export function EmptyState({
           style={{marginTop: theme.spacing.xs}}
         />
       ) : null}
-    </View>
+    </FadeInView>
   );
 }
 

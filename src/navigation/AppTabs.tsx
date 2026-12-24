@@ -1,5 +1,5 @@
-import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {Animated, StyleSheet, View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import {SettingsScreen} from '@features/settings';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
 import {Icon, IconName} from '@shared/ui';
+import {motionSprings, useReducedMotion} from '@shared/ui/motion';
 import type {
   AppTabParamList,
   HomeStackParamList,
@@ -80,10 +81,23 @@ function TabIcon({
   showDot?: boolean;
 }) {
   const {theme} = useTheme();
+  const reducedMotion = useReducedMotion();
+  const pop = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!focused || reducedMotion) {
+      pop.setValue(1);
+      return;
+    }
+    pop.setValue(0.86);
+    Animated.spring(pop, {toValue: 1, ...motionSprings.release}).start();
+  }, [focused, reducedMotion, pop]);
+
   return (
-    <View
+    <Animated.View
       style={[
         styles.iconPill,
+        {transform: [{scale: pop}]},
         focused && {
           backgroundColor: theme.colors.primaryTint,
           borderRadius: theme.radii.full,
@@ -106,7 +120,7 @@ function TabIcon({
           ]}
         />
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 

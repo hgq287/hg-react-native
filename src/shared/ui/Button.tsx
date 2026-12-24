@@ -1,6 +1,7 @@
-import React from 'react';
+import React, {useRef, useState} from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   StyleSheet,
   View,
@@ -9,6 +10,7 @@ import {
 
 import {useTheme} from '@shared/theme';
 import {Icon, IconName} from './icons/Icon';
+import {motionSprings, useReducedMotion} from './motion';
 import {Text, TextTone} from './Text';
 
 export type ButtonVariant =
@@ -43,6 +45,9 @@ export function Button({
   testID,
 }: ButtonProps) {
   const {theme} = useTheme();
+  const reducedMotion = useReducedMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+  const [pressed, setPressed] = useState(false);
   const isDisabled = disabled || loading;
 
   const heightMap: Record<ButtonSize, number> = {
@@ -51,20 +56,20 @@ export function Button({
     lg: 54,
   };
 
-  const bgByVariant = (pressed: boolean): string => {
+  const bgByVariant = (isPressed: boolean): string => {
     switch (variant) {
       case 'primary':
-        return pressed ? theme.colors.primaryPressed : theme.colors.primary;
+        return isPressed ? theme.colors.primaryPressed : theme.colors.primary;
       case 'secondary':
         return pressed
           ? theme.colors.surfacePressed
           : theme.colors.surfaceSubtle;
       case 'outline':
-        return pressed ? theme.colors.surfaceSubtle : theme.colors.surface;
+        return isPressed ? theme.colors.surfaceSubtle : theme.colors.surface;
       case 'danger':
-        return pressed ? theme.colors.danger : theme.colors.dangerTint;
+        return isPressed ? theme.colors.danger : theme.colors.dangerTint;
       case 'ghost':
-        return pressed ? theme.colors.surfaceSubtle : 'transparent';
+        return isPressed ? theme.colors.surfaceSubtle : 'transparent';
     }
   };
 
@@ -100,14 +105,27 @@ export function Button({
     danger: theme.colors.danger,
   };
 
+  const animateTo = (next: boolean) => {
+    setPressed(next);
+    if (reducedMotion || isDisabled) {
+      return;
+    }
+    Animated.spring(scale, {
+      toValue: next ? 0.975 : 1,
+      ...motionSprings.press,
+    }).start();
+  };
+
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityState={{disabled: isDisabled, busy: loading}}
       disabled={isDisabled}
       onPress={onPress}
+      onPressIn={() => animateTo(true)}
+      onPressOut={() => animateTo(false)}
       testID={testID}
-      style={({pressed}) => [
+      style={[
         styles.base,
         {
           minHeight: heightMap[size],
@@ -116,10 +134,10 @@ export function Button({
             size === 'sm' ? theme.spacing.md : theme.spacing.lg,
           backgroundColor: bgByVariant(pressed),
           borderColor: borderByVariant(),
-          borderWidth: hasBorder ? 1 : 0,
-          opacity: isDisabled ? 0.55 : 1,
-          transform: [{scale: pressed && !isDisabled ? 0.985 : 1}],
+          transform: [{scale}],
         },
+        hasBorder && styles.bordered,
+        isDisabled && styles.disabled,
         variant === 'primary' && !isDisabled && theme.shadows.card,
         fullWidth && styles.fullWidth,
         style,
@@ -149,11 +167,19 @@ export function Button({
           ) : null}
         </View>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 const styles = StyleSheet.create({
+  bordered: {
+    borderWidth: 1,
+  },
+  disabled: {
+    opacity: 0.55,
+  },
   base: {
     alignItems: 'center',
     justifyContent: 'center',

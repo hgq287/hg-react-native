@@ -11,6 +11,7 @@ import {
   Button,
   Card,
   ErrorBanner,
+  FadeInView,
   HeaderBar,
   Screen,
   Text,
@@ -67,79 +68,83 @@ export function SignUpScreen({navigation}: Props) {
             gap: theme.spacing.lg,
           },
         ]}>
-        <View style={{gap: theme.spacing.xxs}}>
+        <FadeInView offsetY={12} style={{gap: theme.spacing.xxs}}>
           <Text variant="title">{t('auth.signUpTitle')}</Text>
           <Text variant="subtitle" tone="secondary">
             {t('auth.signUpSubtitle')}
           </Text>
-        </View>
+        </FadeInView>
 
         {formError ? <ErrorBanner message={formError} /> : null}
 
-        <Card>
-          <Formik
-            validationSchema={validationSchema}
-            initialValues={{displayName: '', email: '', password: ''}}
-            onSubmit={handleSubmit}>
-            {({
-              handleChange,
-              handleBlur,
-              handleSubmit: submitForm,
-              values,
-              errors,
-              touched,
-              isSubmitting,
-            }) => (
-              <View style={{gap: theme.spacing.md}}>
-                <TextInput
-                  label={t('auth.displayNameLabel')}
-                  placeholder={t('auth.displayNamePlaceholder')}
-                  leadingIcon="user"
-                  value={values.displayName}
-                  onChangeText={handleChange('displayName')}
-                  onBlur={handleBlur('displayName')}
-                  error={touched.displayName ? errors.displayName : undefined}
-                />
+        <FadeInView delay={55} offsetY={14}>
+          <Card>
+            <Formik
+              validationSchema={validationSchema}
+              initialValues={{displayName: '', email: '', password: ''}}
+              onSubmit={handleSubmit}>
+              {({
+                handleChange,
+                handleBlur,
+                handleSubmit: submitForm,
+                values,
+                errors,
+                touched,
+                isSubmitting,
+              }) => (
+                <View style={{gap: theme.spacing.md}}>
+                  <TextInput
+                    label={t('auth.displayNameLabel')}
+                    placeholder={t('auth.displayNamePlaceholder')}
+                    leadingIcon="user"
+                    value={values.displayName}
+                    onChangeText={handleChange('displayName')}
+                    onBlur={handleBlur('displayName')}
+                    error={touched.displayName ? errors.displayName : undefined}
+                  />
 
-                <TextInput
-                  label={t('auth.emailLabel')}
-                  placeholder={t('auth.emailPlaceholder')}
-                  leadingIcon="mail"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  value={values.email}
-                  onChangeText={handleChange('email')}
-                  onBlur={handleBlur('email')}
-                  error={touched.email ? errors.email : undefined}
-                />
+                  <TextInput
+                    label={t('auth.emailLabel')}
+                    placeholder={t('auth.emailPlaceholder')}
+                    leadingIcon="mail"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    value={values.email}
+                    onChangeText={handleChange('email')}
+                    onBlur={handleBlur('email')}
+                    error={touched.email ? errors.email : undefined}
+                  />
 
-                <TextInput
-                  label={t('auth.passwordLabel')}
-                  placeholder={t('auth.passwordPlaceholder')}
-                  leadingIcon="lock"
-                  secureTextEntry
-                  passwordToggle
-                  value={values.password}
-                  onChangeText={handleChange('password')}
-                  onBlur={handleBlur('password')}
-                  error={touched.password ? errors.password : undefined}
-                />
+                  <TextInput
+                    label={t('auth.passwordLabel')}
+                    placeholder={t('auth.passwordPlaceholder')}
+                    leadingIcon="lock"
+                    secureTextEntry
+                    passwordToggle
+                    value={values.password}
+                    onChangeText={handleChange('password')}
+                    onBlur={handleBlur('password')}
+                    error={touched.password ? errors.password : undefined}
+                  />
 
-                <Button
-                  label={t('auth.signUpButton')}
-                  onPress={() => submitForm()}
-                  loading={isSubmitting}
-                  disabled={isSubmitting}
-                  size="lg"
-                  fullWidth
-                />
-              </View>
-            )}
-          </Formik>
-        </Card>
+                  <Button
+                    label={t('auth.signUpButton')}
+                    onPress={() => submitForm()}
+                    loading={isSubmitting}
+                    disabled={isSubmitting}
+                    size="lg"
+                    fullWidth
+                  />
+                </View>
+              )}
+            </Formik>
+          </Card>
+        </FadeInView>
 
-        <View style={[styles.footerRow, {gap: theme.spacing.xxs + 2}]}>
+        <FadeInView
+          delay={110}
+          style={[styles.footerRow, {gap: theme.spacing.xxs + 2}]}>
           <Text variant="body" tone="muted">
             {t('auth.hasAccountPrompt')}
           </Text>
@@ -148,7 +153,7 @@ export function SignUpScreen({navigation}: Props) {
               {t('auth.signInButton')}
             </Text>
           </Pressable>
-        </View>
+        </FadeInView>
       </View>
     </Screen>
   );

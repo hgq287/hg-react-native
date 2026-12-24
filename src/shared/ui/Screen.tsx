@@ -12,6 +12,7 @@ import {
 import {Edge, SafeAreaView} from 'react-native-safe-area-context';
 
 import {useTheme} from '@shared/theme';
+import {RefreshableScrollView} from './motion/PullToRefresh';
 
 export type ScreenProps = {
   children: React.ReactNode;
@@ -22,6 +23,8 @@ export type ScreenProps = {
   statusBarStyle?: StatusBarStyle;
   style?: ViewStyle;
   contentStyle?: ViewStyle;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 };
 
 export function Screen({
@@ -33,25 +36,40 @@ export function Screen({
   statusBarStyle,
   style,
   contentStyle,
+  refreshing,
+  onRefresh,
 }: ScreenProps) {
   const {theme, isDark} = useTheme();
   const resolvedBarStyle: StatusBarStyle =
     statusBarStyle ?? (isDark ? 'light-content' : 'dark-content');
 
+  const contentContainerStyle = [
+    styles.scrollContent,
+    padded && {
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.md,
+    },
+    contentStyle,
+  ];
+
   const body = scroll ? (
-    <ScrollView
-      contentContainerStyle={[
-        styles.scrollContent,
-        padded && {
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.md,
-        },
-        contentStyle,
-      ]}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}>
-      {children}
-    </ScrollView>
+    onRefresh && refreshing !== undefined ? (
+      <RefreshableScrollView
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        contentContainerStyle={contentContainerStyle}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        {children}
+      </RefreshableScrollView>
+    ) : (
+      <ScrollView
+        contentContainerStyle={contentContainerStyle}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        {children}
+      </ScrollView>
+    )
   ) : (
     <View
       style={[

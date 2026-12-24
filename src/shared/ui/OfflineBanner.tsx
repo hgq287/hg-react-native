@@ -1,8 +1,9 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet} from 'react-native';
 
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
+import {FadeInView} from './motion';
 import {Icon} from './icons/Icon';
 import {Text} from './Text';
 
@@ -19,7 +20,9 @@ export function OfflineBanner({visible}: OfflineBannerProps) {
   }
 
   return (
-    <View
+    <FadeInView
+      offsetY={-8}
+      duration={220}
       testID="offline-banner"
       style={[
         styles.banner,
@@ -35,7 +38,7 @@ export function OfflineBanner({visible}: OfflineBannerProps) {
       <Text variant="caption" tone="warning" style={styles.text}>
         {t('common.offline')}
       </Text>
-    </View>
+    </FadeInView>
   );
 }
 

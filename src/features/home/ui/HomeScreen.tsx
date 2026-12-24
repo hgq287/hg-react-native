@@ -1,11 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 
 import {useContainer} from '@app/ContainerContext';
 import {isAppError} from '@core/errors/appError';
@@ -17,10 +11,16 @@ import {
   Card,
   EmptyState,
   ErrorBanner,
+  FadeInView,
   Icon,
   ItemsEmptyIllustration,
-  LoadingView,
+  motionStagger,
+  RefreshableFlatList,
+  ScalePressable,
   Screen,
+  SkeletonList,
+  animateNextLayout,
+  useReducedMotion,
   Text,
   TextInput,
 } from '@shared/ui';
@@ -31,6 +31,7 @@ export function HomeScreen() {
   const {theme} = useTheme();
   const {t} = useTranslation();
   const {config} = useContainer();
+  const reducedMotion = useReducedMotion();
   const {
     items,
     isLoading,
@@ -52,6 +53,11 @@ export function HomeScreen() {
     [items],
   );
 
+  const setComposer = (open: boolean) => {
+    animateNextLayout(reducedMotion);
+    setComposerOpen(open);
+  };
+
   const handleAdd = async () => {
     const trimmed = title.trim();
     if (!trimmed) {
@@ -63,24 +69,27 @@ export function HomeScreen() {
     });
     setTitle('');
     setCategory('');
+    animateNextLayout(reducedMotion);
     setComposerOpen(false);
   };
 
   const toggleStatus = (item: WorkspaceItem) => {
+    animateNextLayout(reducedMotion);
     updateItem({
       id: item.id,
       status: item.status === 'done' ? 'open' : 'done',
     });
   };
 
-  const renderItem = ({item}: {item: WorkspaceItem}) => {
+  const renderItem = ({item, index}: {item: WorkspaceItem; index: number}) => {
     const isDone = item.status === 'done';
-    return (
+    const card = (
       <Card style={{marginBottom: theme.spacing.sm}}>
         <View style={[styles.itemRow, {gap: theme.spacing.sm}]}>
-          <Pressable
+          <ScalePressable
             accessibilityRole="button"
             accessibilityLabel={isDone ? 'Mark open' : 'Mark done'}
+            scaleTo={0.9}
             onPress={() => toggleStatus(item)}
             hitSlop={10}
             style={[
@@ -94,9 +103,11 @@ export function HomeScreen() {
               },
             ]}>
             {isDone ? (
-              <Icon name="check" size={14} color={theme.colors.success} />
+              <FadeInView offsetY={0} duration={180}>
+                <Icon name="check" size={14} color={theme.colors.success} />
+              </FadeInView>
             ) : null}
-          </Pressable>
+          </ScalePressable>
 
           <View style={[styles.flex, {gap: theme.spacing.xs}]}>
             <Text
@@ -113,40 +124,54 @@ export function HomeScreen() {
             </View>
           </View>
 
-          <Pressable
+          <ScalePressable
             accessibilityRole="button"
             accessibilityLabel={t('common.delete')}
-            onPress={() => deleteItem(item.id)}
+            scaleTo={0.92}
+            onPress={() => {
+              animateNextLayout(reducedMotion);
+              deleteItem(item.id);
+            }}
             hitSlop={8}
             testID={`delete-item-${item.id}`}
-            style={({pressed}) => [
+            style={[
               styles.iconButton,
               {
-                backgroundColor: pressed
-                  ? theme.colors.dangerTint
-                  : theme.colors.surfaceSubtle,
+                backgroundColor: theme.colors.surfaceSubtle,
                 borderRadius: theme.radii.sm,
               },
             ]}>
             <Icon name="trash" size={16} color={theme.colors.textMuted} />
-          </Pressable>
+          </ScalePressable>
         </View>
       </Card>
     );
+    if (index < 6) {
+      return (
+        <FadeInView delay={index * motionStagger} offsetY={10}>
+          {card}
+        </FadeInView>
+      );
+    }
+    return card;
   };
 
   if (isLoading) {
     return (
       <Screen padded={false}>
-        <LoadingView message={t('common.loading')} />
+        <SkeletonList />
       </Screen>
     );
   }
 
   return (
     <Screen padded={false}>
-      <FlatList
+      <RefreshableFlatList
         data={items}
+        refreshing={isFetching && !isLoading}
+        onRefresh={() => {
+          refetch();
+        }}
         keyExtractor={item => item.id}
         renderItem={renderItem}
         contentContainerStyle={[
@@ -157,15 +182,6 @@ export function HomeScreen() {
             paddingBottom: theme.spacing.xxl,
           },
         ]}
-        refreshControl={
-          <RefreshControl
-            refreshing={isFetching && !isLoading}
-            onRefresh={() => {
-              refetch();
-            }}
-            tintColor={theme.colors.primary}
-          />
-        }
         ListHeaderComponent={
           <View style={{gap: theme.spacing.md, marginBottom: theme.spacing.md}}>
             <View style={[styles.headerTop, {gap: theme.spacing.sm}]}>
@@ -222,7 +238,7 @@ export function HomeScreen() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t('common.cancel')}
-                    onPress={() => setComposerOpen(false)}
+                    onPress={() => setComposer(false)}
                     hitSlop={10}
                     style={[
                       styles.closeButton,
@@ -258,7 +274,7 @@ export function HomeScreen() {
                     label={t('common.cancel')}
                     variant="outline"
                     size="sm"
-                    onPress={() => setComposerOpen(false)}
+                    onPress={() => setComposer(false)}
                     style={styles.flex}
                   />
                   <Button
@@ -277,7 +293,7 @@ export function HomeScreen() {
               <Button
                 label={t('home.addItem')}
                 icon="plus"
-                onPress={() => setComposerOpen(true)}
+                onPress={() => setComposer(true)}
                 fullWidth
                 testID="toggle-add-item-btn"
               />

@@ -11,6 +11,7 @@ import {
   Button,
   Card,
   ErrorBanner,
+  FadeInView,
   HeaderBar,
   Icon,
   Screen,
@@ -63,83 +64,87 @@ export function ForgotPasswordScreen({navigation}: Props) {
             gap: theme.spacing.lg,
           },
         ]}>
-        <View style={{gap: theme.spacing.xxs}}>
+        <FadeInView offsetY={12} style={{gap: theme.spacing.xxs}}>
           <Text variant="title">{t('auth.forgotTitle')}</Text>
           <Text variant="subtitle" tone="secondary">
             {t('auth.forgotSubtitle')}
           </Text>
-        </View>
+        </FadeInView>
 
         {formError ? <ErrorBanner message={formError} /> : null}
 
         {sent ? (
-          <Card style={{gap: theme.spacing.md}}>
-            <View style={[styles.successRow, {gap: theme.spacing.sm}]}>
-              <View
-                style={[
-                  styles.iconCircle,
-                  {
-                    backgroundColor: theme.colors.successTint,
-                    borderRadius: theme.radii.full,
-                  },
-                ]}>
-                <Icon
-                  name="check-circle"
-                  size={22}
-                  color={theme.colors.success}
-                />
-              </View>
-              <Text variant="body" style={styles.flexText}>
-                {t('auth.resetSentMessage')}
-              </Text>
-            </View>
-            <Button
-              label={t('auth.backToSignIn')}
-              onPress={() => navigation.navigate('SignIn')}
-              variant="outline"
-              fullWidth
-            />
-          </Card>
-        ) : (
-          <Card>
-            <Formik
-              validationSchema={validationSchema}
-              initialValues={{email: ''}}
-              onSubmit={handleSubmit}>
-              {({
-                handleChange,
-                handleBlur,
-                handleSubmit: submitForm,
-                values,
-                errors,
-                touched,
-                isSubmitting,
-              }) => (
-                <View style={{gap: theme.spacing.md}}>
-                  <TextInput
-                    label={t('auth.emailLabel')}
-                    placeholder={t('auth.emailPlaceholder')}
-                    leadingIcon="mail"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    value={values.email}
-                    onChangeText={handleChange('email')}
-                    onBlur={handleBlur('email')}
-                    error={touched.email ? errors.email : undefined}
-                  />
-                  <Button
-                    label={t('auth.sendResetButton')}
-                    onPress={() => submitForm()}
-                    loading={isSubmitting}
-                    disabled={isSubmitting}
-                    size="lg"
-                    fullWidth
+          <FadeInView offsetY={12}>
+            <Card style={{gap: theme.spacing.md}}>
+              <View style={[styles.successRow, {gap: theme.spacing.sm}]}>
+                <View
+                  style={[
+                    styles.iconCircle,
+                    {
+                      backgroundColor: theme.colors.successTint,
+                      borderRadius: theme.radii.full,
+                    },
+                  ]}>
+                  <Icon
+                    name="check-circle"
+                    size={22}
+                    color={theme.colors.success}
                   />
                 </View>
-              )}
-            </Formik>
-          </Card>
+                <Text variant="body" style={styles.flexText}>
+                  {t('auth.resetSentMessage')}
+                </Text>
+              </View>
+              <Button
+                label={t('auth.backToSignIn')}
+                onPress={() => navigation.navigate('SignIn')}
+                variant="outline"
+                fullWidth
+              />
+            </Card>
+          </FadeInView>
+        ) : (
+          <FadeInView delay={55} offsetY={14}>
+            <Card>
+              <Formik
+                validationSchema={validationSchema}
+                initialValues={{email: ''}}
+                onSubmit={handleSubmit}>
+                {({
+                  handleChange,
+                  handleBlur,
+                  handleSubmit: submitForm,
+                  values,
+                  errors,
+                  touched,
+                  isSubmitting,
+                }) => (
+                  <View style={{gap: theme.spacing.md}}>
+                    <TextInput
+                      label={t('auth.emailLabel')}
+                      placeholder={t('auth.emailPlaceholder')}
+                      leadingIcon="mail"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      value={values.email}
+                      onChangeText={handleChange('email')}
+                      onBlur={handleBlur('email')}
+                      error={touched.email ? errors.email : undefined}
+                    />
+                    <Button
+                      label={t('auth.sendResetButton')}
+                      onPress={() => submitForm()}
+                      loading={isSubmitting}
+                      disabled={isSubmitting}
+                      size="lg"
+                      fullWidth
+                    />
+                  </View>
+                )}
+              </Formik>
+            </Card>
+          </FadeInView>
         )}
       </View>
     </Screen>

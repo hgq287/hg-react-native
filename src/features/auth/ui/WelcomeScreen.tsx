@@ -7,7 +7,7 @@ import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 import type {AuthStackParamList} from '@navigation/types';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
-import {BrandMark, Button, Icon, Text} from '@shared/ui';
+import {BrandMark, Button, FadeInView, Icon, Text} from '@shared/ui';
 
 const backdropImage = require('@assets/images/unsplash-backgound.png');
 
@@ -56,7 +56,7 @@ export function WelcomeScreen({navigation}: Props) {
               paddingHorizontal: theme.spacing.xl,
             },
           ]}>
-          <View style={styles.brandRow}>
+          <FadeInView style={styles.brandRow} offsetY={-8}>
             <BrandMark size={48} ringColor="rgba(255, 255, 255, 0.2)" />
             <View style={styles.brandMeta}>
               <Text variant="heading" tone="onDark">
@@ -66,9 +66,11 @@ export function WelcomeScreen({navigation}: Props) {
                 React Native Template
               </Text>
             </View>
-          </View>
+          </FadeInView>
 
-          <View style={[styles.chipRow, {marginTop: theme.spacing.xl}]}>
+          <FadeInView
+            delay={80}
+            style={[styles.chipRow, {marginTop: theme.spacing.xl}]}>
             <View style={styles.glassChip}>
               <Icon name="shield" size={13} color={theme.colors.onDark} />
               <Text variant="caption" tone="onDark">
@@ -81,10 +83,13 @@ export function WelcomeScreen({navigation}: Props) {
                 Light & Dark
               </Text>
             </View>
-          </View>
+          </FadeInView>
         </View>
 
-        <View
+        <FadeInView
+          delay={140}
+          offsetY={28}
+          duration={460}
           style={[
             styles.bottomSheet,
             {
@@ -134,7 +139,7 @@ export function WelcomeScreen({navigation}: Props) {
               testID="welcome-signup-btn"
             />
           </View>
-        </View>
+        </FadeInView>
       </View>
     </View>
   );

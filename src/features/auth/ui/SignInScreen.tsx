@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   ErrorBanner,
+  FadeInView,
   HeaderBar,
   Icon,
   Screen,
@@ -71,7 +72,9 @@ export function SignInScreen({navigation}: Props) {
             gap: theme.spacing.lg,
           },
         ]}>
-        <View style={[styles.heroBlock, {gap: theme.spacing.sm}]}>
+        <FadeInView
+          style={[styles.heroBlock, {gap: theme.spacing.sm}]}
+          offsetY={12}>
           <BrandMark
             size={44}
             ringColor={theme.isDark ? 'rgba(255, 255, 255, 0.18)' : undefined}
@@ -82,10 +85,11 @@ export function SignInScreen({navigation}: Props) {
               {t('auth.signInSubtitle')}
             </Text>
           </View>
-        </View>
+        </FadeInView>
 
         {config.features.enableMockBanner ? (
-          <View
+          <FadeInView
+            delay={55}
             style={[
               styles.hintPill,
               {
@@ -101,81 +105,85 @@ export function SignInScreen({navigation}: Props) {
             <Text variant="caption" tone="secondary" style={styles.flexText}>
               {t('auth.demoHint')}
             </Text>
-          </View>
+          </FadeInView>
         ) : null}
 
         {formError ? (
           <ErrorBanner message={formError} testID="signin-error-banner" />
         ) : null}
 
-        <Card>
-          <Formik
-            validationSchema={validationSchema}
-            initialValues={{email: lastEmail, password: ''}}
-            onSubmit={handleSubmit}>
-            {({
-              handleChange,
-              handleBlur,
-              handleSubmit: submitForm,
-              values,
-              errors,
-              touched,
-              isSubmitting,
-            }) => (
-              <View style={{gap: theme.spacing.md}}>
-                <TextInput
-                  label={t('auth.emailLabel')}
-                  placeholder={t('auth.emailPlaceholder')}
-                  leadingIcon="mail"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  value={values.email}
-                  onChangeText={handleChange('email')}
-                  onBlur={handleBlur('email')}
-                  error={touched.email ? errors.email : undefined}
-                  testID="signin-email-input"
-                />
+        <FadeInView delay={110} offsetY={14}>
+          <Card>
+            <Formik
+              validationSchema={validationSchema}
+              initialValues={{email: lastEmail, password: ''}}
+              onSubmit={handleSubmit}>
+              {({
+                handleChange,
+                handleBlur,
+                handleSubmit: submitForm,
+                values,
+                errors,
+                touched,
+                isSubmitting,
+              }) => (
+                <View style={{gap: theme.spacing.md}}>
+                  <TextInput
+                    label={t('auth.emailLabel')}
+                    placeholder={t('auth.emailPlaceholder')}
+                    leadingIcon="mail"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    value={values.email}
+                    onChangeText={handleChange('email')}
+                    onBlur={handleBlur('email')}
+                    error={touched.email ? errors.email : undefined}
+                    testID="signin-email-input"
+                  />
 
-                <TextInput
-                  label={t('auth.passwordLabel')}
-                  placeholder={t('auth.passwordPlaceholder')}
-                  leadingIcon="lock"
-                  secureTextEntry
-                  passwordToggle
-                  value={values.password}
-                  onChangeText={handleChange('password')}
-                  onBlur={handleBlur('password')}
-                  error={touched.password ? errors.password : undefined}
-                  testID="signin-password-input"
-                />
+                  <TextInput
+                    label={t('auth.passwordLabel')}
+                    placeholder={t('auth.passwordPlaceholder')}
+                    leadingIcon="lock"
+                    secureTextEntry
+                    passwordToggle
+                    value={values.password}
+                    onChangeText={handleChange('password')}
+                    onBlur={handleBlur('password')}
+                    error={touched.password ? errors.password : undefined}
+                    testID="signin-password-input"
+                  />
 
-                {config.features.enableForgotPassword ? (
-                  <Pressable
-                    onPress={() => navigation.navigate('ForgotPassword')}
-                    hitSlop={8}
-                    style={styles.forgotLink}>
-                    <Text variant="label" tone="accent">
-                      {t('auth.forgotPassword')}
-                    </Text>
-                  </Pressable>
-                ) : null}
+                  {config.features.enableForgotPassword ? (
+                    <Pressable
+                      onPress={() => navigation.navigate('ForgotPassword')}
+                      hitSlop={8}
+                      style={styles.forgotLink}>
+                      <Text variant="label" tone="accent">
+                        {t('auth.forgotPassword')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
 
-                <Button
-                  label={t('auth.signInButton')}
-                  onPress={() => submitForm()}
-                  loading={isSubmitting}
-                  disabled={isSubmitting}
-                  size="lg"
-                  fullWidth
-                  testID="signin-submit-btn"
-                />
-              </View>
-            )}
-          </Formik>
-        </Card>
+                  <Button
+                    label={t('auth.signInButton')}
+                    onPress={() => submitForm()}
+                    loading={isSubmitting}
+                    disabled={isSubmitting}
+                    size="lg"
+                    fullWidth
+                    testID="signin-submit-btn"
+                  />
+                </View>
+              )}
+            </Formik>
+          </Card>
+        </FadeInView>
 
-        <View style={[styles.footerRow, {gap: theme.spacing.xxs + 2}]}>
+        <FadeInView
+          delay={165}
+          style={[styles.footerRow, {gap: theme.spacing.xxs + 2}]}>
           <Text variant="body" tone="muted">
             {t('auth.noAccountPrompt')}
           </Text>
@@ -184,7 +192,7 @@ export function SignInScreen({navigation}: Props) {
               {t('auth.signUpButton')}
             </Text>
           </Pressable>
-        </View>
+        </FadeInView>
       </View>
     </Screen>
   );

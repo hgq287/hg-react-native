@@ -1,7 +1,8 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet} from 'react-native';
 
 import {useTheme} from '@shared/theme';
+import {FadeInView} from './motion';
 import {Icon} from './icons/Icon';
 import {Text} from './Text';
 
@@ -21,7 +22,9 @@ export function ErrorBanner({
   const {theme} = useTheme();
 
   return (
-    <View
+    <FadeInView
+      offsetY={-6}
+      duration={200}
       testID={testID ?? 'error-banner'}
       style={[
         styles.container,
@@ -44,7 +47,7 @@ export function ErrorBanner({
           </Text>
         </Pressable>
       ) : null}
-    </View>
+    </FadeInView>
   );
 }
 

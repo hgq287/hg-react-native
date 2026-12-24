@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Image, Pressable, StyleSheet, View} from 'react-native';
+import {Image, StyleSheet, View} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
 import {isAppError} from '@core/errors/appError';
@@ -12,7 +12,11 @@ import {
   Button,
   Card,
   ErrorBanner,
+  FadeInView,
   Icon,
+  ScalePressable,
+  animateNextLayout,
+  useReducedMotion,
   Screen,
   SegmentedControl,
   Text,
@@ -38,7 +42,9 @@ export function ProfileScreen({navigation}: Props) {
   const {locale, setLocale, t} = useTranslation();
   const sessionUser = useAppSelector(selectSessionUser);
   const {signOut} = useAuthActions();
-  const {profile, error, refetch, updateProfile, isUpdating} = useProfile();
+  const {profile, isFetching, error, refetch, updateProfile, isUpdating} =
+    useProfile();
+  const reducedMotion = useReducedMotion();
 
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
@@ -53,10 +59,15 @@ export function ProfileScreen({navigation}: Props) {
   const shownBio = profile?.bio ?? '';
   const initials = getInitials(shownName || shownEmail);
 
+  const setEditingAnimated = (next: boolean) => {
+    animateNextLayout(reducedMotion);
+    setEditing(next);
+  };
+
   const openEdit = () => {
     setDisplayName(shownName);
     setBio(shownBio);
-    setEditing(true);
+    setEditingAnimated(true);
   };
 
   const handleSave = async () => {
@@ -64,25 +75,29 @@ export function ProfileScreen({navigation}: Props) {
       displayName: displayName.trim() || shownName,
       bio: bio.trim(),
     });
-    setEditing(false);
+    setEditingAnimated(false);
   };
 
   return (
-    <Screen scroll keyboardAware>
+    <Screen
+      scroll
+      keyboardAware
+      refreshing={isFetching}
+      onRefresh={() => {
+        refetch();
+      }}>
       <View style={{gap: theme.spacing.lg, paddingBottom: theme.spacing.xl}}>
-        <View style={styles.headerRow}>
+        <FadeInView offsetY={8} style={styles.headerRow}>
           <Text variant="title">{t('profile.title')}</Text>
-          <Pressable
+          <ScalePressable
             accessibilityRole="button"
             accessibilityLabel={t('profile.editProfile')}
-            onPress={editing ? () => setEditing(false) : openEdit}
+            onPress={editing ? () => setEditingAnimated(false) : openEdit}
             testID="profile-edit-btn"
-            style={({pressed}) => [
+            style={[
               styles.editPill,
               {
-                backgroundColor: pressed
-                  ? theme.colors.surfaceSubtle
-                  : theme.colors.surface,
+                backgroundColor: theme.colors.surface,
                 borderColor: theme.colors.border,
                 borderRadius: theme.radii.full,
                 gap: theme.spacing.xxs,
@@ -96,8 +111,8 @@ export function ProfileScreen({navigation}: Props) {
             <Text variant="label" tone="accent">
               {editing ? t('common.cancel') : t('common.edit')}
             </Text>
-          </Pressable>
-        </View>
+          </ScalePressable>
+        </FadeInView>
 
         {error ? (
           <ErrorBanner
@@ -109,192 +124,203 @@ export function ProfileScreen({navigation}: Props) {
           />
         ) : null}
 
-        <Card elevated>
-          <View style={[styles.hero, {gap: theme.spacing.sm}]}>
-            {profile?.avatarUrl ? (
-              <Image
-                source={{uri: profile.avatarUrl}}
-                style={[styles.avatar, {borderColor: theme.colors.primaryTint}]}
-              />
-            ) : (
+        <FadeInView delay={55} offsetY={12}>
+          <Card elevated>
+            <View style={[styles.hero, {gap: theme.spacing.sm}]}>
+              {profile?.avatarUrl ? (
+                <Image
+                  source={{uri: profile.avatarUrl}}
+                  style={[
+                    styles.avatar,
+                    {borderColor: theme.colors.primaryTint},
+                  ]}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.avatarFallback,
+                    {
+                      backgroundColor: theme.colors.primaryTint,
+                      borderColor: theme.colors.primary,
+                    },
+                  ]}>
+                  <Text variant="title" tone="accent">
+                    {initials}
+                  </Text>
+                </View>
+              )}
+              <View style={[styles.heroText, {gap: theme.spacing.xxs}]}>
+                <Text variant="heading" align="center" testID="profile-name">
+                  {shownName}
+                </Text>
+                <Text variant="caption" tone="muted" align="center">
+                  {shownEmail}
+                </Text>
+                {shownBio ? (
+                  <Text
+                    variant="body"
+                    tone="secondary"
+                    align="center"
+                    style={{marginTop: theme.spacing.xxs}}>
+                    {shownBio}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+
+            {editing ? (
               <View
                 style={[
-                  styles.avatarFallback,
+                  styles.editForm,
                   {
-                    backgroundColor: theme.colors.primaryTint,
-                    borderColor: theme.colors.primary,
+                    borderTopColor: theme.colors.border,
+                    marginTop: theme.spacing.md,
+                    paddingTop: theme.spacing.md,
+                    gap: theme.spacing.sm,
                   },
                 ]}>
-                <Text variant="title" tone="accent">
-                  {initials}
-                </Text>
+                <TextInput
+                  label={t('profile.displayNameLabel')}
+                  value={displayName}
+                  onChangeText={setDisplayName}
+                  leadingIcon="user"
+                  testID="profile-name-input"
+                />
+                <TextInput
+                  label={t('profile.bioLabel')}
+                  placeholder={t('profile.bioPlaceholder')}
+                  value={bio}
+                  onChangeText={setBio}
+                  multiline
+                  testID="profile-bio-input"
+                />
+                <Button
+                  label={t('common.save')}
+                  icon="check"
+                  onPress={handleSave}
+                  loading={isUpdating}
+                  disabled={isUpdating}
+                  fullWidth
+                  testID="profile-save-btn"
+                />
               </View>
-            )}
-            <View style={[styles.heroText, {gap: theme.spacing.xxs}]}>
-              <Text variant="heading" align="center" testID="profile-name">
-                {shownName}
-              </Text>
-              <Text variant="caption" tone="muted" align="center">
-                {shownEmail}
-              </Text>
-              {shownBio ? (
-                <Text
-                  variant="body"
-                  tone="secondary"
-                  align="center"
-                  style={{marginTop: theme.spacing.xxs}}>
-                  {shownBio}
-                </Text>
-              ) : null}
-            </View>
-          </View>
+            ) : null}
+          </Card>
+        </FadeInView>
 
-          {editing ? (
-            <View
+        <FadeInView delay={110} offsetY={12}>
+          <Card style={{gap: theme.spacing.md}}>
+            <Text variant="overline" tone="muted">
+              {t('profile.preferences')}
+            </Text>
+
+            <View style={{gap: theme.spacing.xs}}>
+              <Text variant="label" tone="secondary">
+                {t('profile.appearance')}
+              </Text>
+              <SegmentedControl
+                value={mode}
+                onChange={setMode}
+                testIDPrefix="theme-opt"
+                options={[
+                  {
+                    value: 'system',
+                    label: t('profile.themeSystem'),
+                    icon: 'monitor',
+                  },
+                  {value: 'light', label: t('profile.themeLight'), icon: 'sun'},
+                  {value: 'dark', label: t('profile.themeDark'), icon: 'moon'},
+                ]}
+              />
+            </View>
+
+            <View style={{gap: theme.spacing.xs}}>
+              <Text variant="label" tone="secondary">
+                {t('profile.language')}
+              </Text>
+              <SegmentedControl
+                value={locale}
+                onChange={setLocale}
+                testIDPrefix="lang-opt"
+                options={[
+                  {value: 'en', label: t('profile.langEn'), icon: 'globe'},
+                  {value: 'vi', label: t('profile.langVi'), icon: 'globe'},
+                ]}
+              />
+            </View>
+          </Card>
+        </FadeInView>
+
+        <FadeInView delay={165} offsetY={12}>
+          <Card padded={false}>
+            <ScalePressable
+              accessibilityRole="button"
+              onPress={() => navigation.navigate('Settings')}
+              testID="open-settings-row"
               style={[
-                styles.editForm,
+                styles.rowItem,
                 {
-                  borderTopColor: theme.colors.border,
-                  marginTop: theme.spacing.md,
-                  paddingTop: theme.spacing.md,
-                  gap: theme.spacing.sm,
+                  padding: theme.spacing.md,
+                  borderBottomColor: theme.colors.border,
                 },
               ]}>
-              <TextInput
-                label={t('profile.displayNameLabel')}
-                value={displayName}
-                onChangeText={setDisplayName}
-                leadingIcon="user"
-                testID="profile-name-input"
+              <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
+                <View
+                  style={[
+                    styles.rowIcon,
+                    {
+                      backgroundColor: theme.colors.primaryTint,
+                      borderRadius: theme.radii.sm,
+                    },
+                  ]}>
+                  <Icon
+                    name="settings"
+                    size={18}
+                    color={theme.colors.primary}
+                  />
+                </View>
+                <Text variant="bodyMedium">{t('profile.settings')}</Text>
+              </View>
+              <Icon
+                name="chevron-right"
+                size={18}
+                color={theme.colors.textMuted}
               />
-              <TextInput
-                label={t('profile.bioLabel')}
-                placeholder={t('profile.bioPlaceholder')}
-                value={bio}
-                onChangeText={setBio}
-                multiline
-                testID="profile-bio-input"
-              />
-              <Button
-                label={t('common.save')}
-                icon="check"
-                onPress={handleSave}
-                loading={isUpdating}
-                disabled={isUpdating}
-                fullWidth
-                testID="profile-save-btn"
-              />
-            </View>
-          ) : null}
-        </Card>
+            </ScalePressable>
 
-        <Card style={{gap: theme.spacing.md}}>
-          <Text variant="overline" tone="muted">
-            {t('profile.preferences')}
-          </Text>
-
-          <View style={{gap: theme.spacing.xs}}>
-            <Text variant="label" tone="secondary">
-              {t('profile.appearance')}
-            </Text>
-            <SegmentedControl
-              value={mode}
-              onChange={setMode}
-              testIDPrefix="theme-opt"
-              options={[
+            <ScalePressable
+              accessibilityRole="button"
+              onPress={signOut}
+              testID="signout-row"
+              style={[
+                styles.rowItemLast,
                 {
-                  value: 'system',
-                  label: t('profile.themeSystem'),
-                  icon: 'monitor',
+                  padding: theme.spacing.md,
                 },
-                {value: 'light', label: t('profile.themeLight'), icon: 'sun'},
-                {value: 'dark', label: t('profile.themeDark'), icon: 'moon'},
-              ]}
-            />
-          </View>
-
-          <View style={{gap: theme.spacing.xs}}>
-            <Text variant="label" tone="secondary">
-              {t('profile.language')}
-            </Text>
-            <SegmentedControl
-              value={locale}
-              onChange={setLocale}
-              testIDPrefix="lang-opt"
-              options={[
-                {value: 'en', label: t('profile.langEn'), icon: 'globe'},
-                {value: 'vi', label: t('profile.langVi'), icon: 'globe'},
-              ]}
-            />
-          </View>
-        </Card>
-
-        <Card padded={false}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigation.navigate('Settings')}
-            testID="open-settings-row"
-            style={({pressed}) => [
-              styles.rowItem,
-              {
-                padding: theme.spacing.md,
-                borderBottomColor: theme.colors.border,
-                backgroundColor: pressed
-                  ? theme.colors.surfaceSubtle
-                  : 'transparent',
-              },
-            ]}>
-            <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
-              <View
-                style={[
-                  styles.rowIcon,
-                  {
-                    backgroundColor: theme.colors.primaryTint,
-                    borderRadius: theme.radii.sm,
-                  },
-                ]}>
-                <Icon name="settings" size={18} color={theme.colors.primary} />
+              ]}>
+              <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
+                <View
+                  style={[
+                    styles.rowIcon,
+                    {
+                      backgroundColor: theme.colors.dangerTint,
+                      borderRadius: theme.radii.sm,
+                    },
+                  ]}>
+                  <Icon name="log-out" size={18} color={theme.colors.danger} />
+                </View>
+                <Text variant="bodyMedium" tone="danger">
+                  {t('profile.signOut')}
+                </Text>
               </View>
-              <Text variant="bodyMedium">{t('profile.settings')}</Text>
-            </View>
-            <Icon
-              name="chevron-right"
-              size={18}
-              color={theme.colors.textMuted}
-            />
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={signOut}
-            testID="signout-row"
-            style={({pressed}) => [
-              styles.rowItemLast,
-              {
-                padding: theme.spacing.md,
-                backgroundColor: pressed
-                  ? theme.colors.dangerTint
-                  : 'transparent',
-              },
-            ]}>
-            <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
-              <View
-                style={[
-                  styles.rowIcon,
-                  {
-                    backgroundColor: theme.colors.dangerTint,
-                    borderRadius: theme.radii.sm,
-                  },
-                ]}>
-                <Icon name="log-out" size={18} color={theme.colors.danger} />
-              </View>
-              <Text variant="bodyMedium" tone="danger">
-                {t('profile.signOut')}
-              </Text>
-            </View>
-            <Icon name="chevron-right" size={18} color={theme.colors.danger} />
-          </Pressable>
-        </Card>
+              <Icon
+                name="chevron-right"
+                size={18}
+                color={theme.colors.danger}
+              />
+            </ScalePressable>
+          </Card>
+        </FadeInView>
       </View>
     </Screen>
   );
