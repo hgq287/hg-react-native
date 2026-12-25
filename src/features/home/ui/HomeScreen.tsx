@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 
 import {useContainer} from '@app/ContainerContext';
@@ -6,6 +6,8 @@ import {isAppError} from '@core/errors/appError';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
 import {
+  ActionSheet,
+  animateNextLayout,
   Badge,
   Button,
   Card,
@@ -19,19 +21,22 @@ import {
   ScalePressable,
   Screen,
   SkeletonList,
-  animateNextLayout,
-  useReducedMotion,
   Text,
   TextInput,
+  useReducedMotion,
+  useToast,
 } from '@shared/ui';
 import {useItems} from '../hooks/useItems';
 import type {WorkspaceItem} from '../model/itemTypes';
+
+const UNDO_DELETE_DELAY_MS = 5000;
 
 export function HomeScreen() {
   const {theme} = useTheme();
   const {t} = useTranslation();
   const {config} = useContainer();
   const reducedMotion = useReducedMotion();
+  const toast = useToast();
   const {
     items,
     isLoading,
@@ -47,10 +52,33 @@ export function HomeScreen() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
+  const [selectedItem, setSelectedItem] = useState<WorkspaceItem | null>(null);
+  const [pendingDeleteIds, setPendingDeleteIds] = useState<string[]>([]);
+  const deleteTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map(),
+  );
+  const deleteItemRef = useRef(deleteItem);
+  deleteItemRef.current = deleteItem;
+
+  useEffect(() => {
+    const timers = deleteTimersRef.current;
+    return () => {
+      timers.forEach((timer, id) => {
+        clearTimeout(timer);
+        deleteItemRef.current(id);
+      });
+      timers.clear();
+    };
+  }, []);
+
+  const visibleItems = useMemo(
+    () => items.filter(item => !pendingDeleteIds.includes(item.id)),
+    [items, pendingDeleteIds],
+  );
 
   const doneCount = useMemo(
-    () => items.filter(item => item.status === 'done').length,
-    [items],
+    () => visibleItems.filter(item => item.status === 'done').length,
+    [visibleItems],
   );
 
   const setComposer = (open: boolean) => {
@@ -73,13 +101,57 @@ export function HomeScreen() {
     setComposerOpen(false);
   };
 
-  const toggleStatus = (item: WorkspaceItem) => {
-    animateNextLayout(reducedMotion);
-    updateItem({
-      id: item.id,
-      status: item.status === 'done' ? 'open' : 'done',
-    });
-  };
+  const toggleStatus = useCallback(
+    (item: WorkspaceItem) => {
+      animateNextLayout(reducedMotion);
+      updateItem({
+        id: item.id,
+        status: item.status === 'done' ? 'open' : 'done',
+      });
+    },
+    [reducedMotion, updateItem],
+  );
+
+  const scheduleDelete = useCallback(
+    (item: WorkspaceItem) => {
+      if (deleteTimersRef.current.has(item.id)) {
+        return;
+      }
+      animateNextLayout(reducedMotion);
+      setPendingDeleteIds(prev => [...prev, item.id]);
+
+      const timer = setTimeout(() => {
+        deleteTimersRef.current.delete(item.id);
+        deleteItemRef.current(item.id);
+        setPendingDeleteIds(prev => prev.filter(id => id !== item.id));
+      }, UNDO_DELETE_DELAY_MS);
+      deleteTimersRef.current.set(item.id, timer);
+
+      toast.show({
+        message: t('home.itemDeleted'),
+        tone: 'info',
+        duration: UNDO_DELETE_DELAY_MS,
+        action: {
+          label: t('common.undo'),
+          onPress: () => {
+            const active = deleteTimersRef.current.get(item.id);
+            if (active) {
+              clearTimeout(active);
+              deleteTimersRef.current.delete(item.id);
+            }
+            animateNextLayout(reducedMotion);
+            setPendingDeleteIds(prev => prev.filter(id => id !== item.id));
+            toast.show({
+              message: t('home.itemRestored'),
+              tone: 'success',
+              duration: 2400,
+            });
+          },
+        },
+      });
+    },
+    [reducedMotion, t, toast],
+  );
 
   const renderItem = ({item, index}: {item: WorkspaceItem; index: number}) => {
     const isDone = item.status === 'done';
@@ -109,7 +181,11 @@ export function HomeScreen() {
             ) : null}
           </ScalePressable>
 
-          <View style={[styles.flex, {gap: theme.spacing.xs}]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('home.itemActionsTitle')}
+            onPress={() => setSelectedItem(item)}
+            style={[styles.flex, {gap: theme.spacing.xs}]}>
             <Text
               variant="bodyMedium"
               tone={isDone ? 'muted' : 'primary'}
@@ -122,16 +198,34 @@ export function HomeScreen() {
                 tone={isDone ? 'neutral' : 'accent'}
               />
             </View>
-          </View>
+          </Pressable>
+
+          <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel={t('home.itemActionsTitle')}
+            scaleTo={0.92}
+            onPress={() => setSelectedItem(item)}
+            hitSlop={8}
+            testID={`item-actions-${item.id}`}
+            style={[
+              styles.iconButton,
+              {
+                backgroundColor: theme.colors.surfaceSubtle,
+                borderRadius: theme.radii.sm,
+              },
+            ]}>
+            <Icon
+              name="more-horizontal"
+              size={16}
+              color={theme.colors.textMuted}
+            />
+          </ScalePressable>
 
           <ScalePressable
             accessibilityRole="button"
             accessibilityLabel={t('common.delete')}
             scaleTo={0.92}
-            onPress={() => {
-              animateNextLayout(reducedMotion);
-              deleteItem(item.id);
-            }}
+            onPress={() => scheduleDelete(item)}
             hitSlop={8}
             testID={`delete-item-${item.id}`}
             style={[
@@ -167,7 +261,7 @@ export function HomeScreen() {
   return (
     <Screen padded={false}>
       <RefreshableFlatList
-        data={items}
+        data={visibleItems}
         refreshing={isFetching && !isLoading}
         onRefresh={() => {
           refetch();
@@ -207,12 +301,12 @@ export function HomeScreen() {
                 />
               ) : null}
               <Badge
-                label={t('home.itemsCount', {count: items.length})}
+                label={t('home.itemsCount', {count: visibleItems.length})}
                 tone="neutral"
               />
               {doneCount > 0 ? (
                 <Badge
-                  label={`${doneCount}/${items.length}`}
+                  label={`${doneCount}/${visibleItems.length}`}
                   tone="success"
                   icon="check"
                 />
@@ -306,6 +400,37 @@ export function HomeScreen() {
             title={t('home.emptyTitle')}
             subtitle={t('home.emptySubtitle')}
           />
+        }
+      />
+
+      <ActionSheet
+        visible={Boolean(selectedItem)}
+        onClose={() => setSelectedItem(null)}
+        title={selectedItem?.title ?? t('home.itemActionsTitle')}
+        subtitle={selectedItem?.category}
+        cancelLabel={t('common.cancel')}
+        testID="home-item-sheet"
+        options={
+          selectedItem
+            ? [
+                {
+                  id: 'toggle',
+                  label:
+                    selectedItem.status === 'done'
+                      ? t('home.markOpen')
+                      : t('home.markDone'),
+                  icon: 'check-circle',
+                  onPress: () => toggleStatus(selectedItem),
+                },
+                {
+                  id: 'delete',
+                  label: t('home.deleteItem'),
+                  icon: 'trash',
+                  destructive: true,
+                  onPress: () => scheduleDelete(selectedItem),
+                },
+              ]
+            : []
         }
       />
     </Screen>

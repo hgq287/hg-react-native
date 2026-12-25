@@ -11,7 +11,9 @@
     "unexpectedError": "Có lỗi không mong muốn. Vui lòng thử lại.",
     "pullToRefresh": "Kéo xuống để làm mới",
     "releaseToRefresh": "Thả ra để làm mới",
-    "refreshing": "Đang làm mới..."
+    "refreshing": "Đang làm mới...",
+    "undo": "Hoàn tác",
+    "dismiss": "Đóng"
   },
   "bootstrap": {
     "loading": "Đang khởi động...",
@@ -72,7 +74,13 @@
     "itemCategoryPlaceholder": "Chung",
     "emptyTitle": "Chưa có mục nào",
     "emptySubtitle": "Thêm mục đầu tiên ở trên để kiểm thử dữ liệu API.",
-    "itemsCount": "%{count} mục"
+    "itemsCount": "%{count} mục",
+    "itemDeleted": "Đã xóa mục",
+    "itemRestored": "Đã khôi phục mục",
+    "itemActionsTitle": "Tùy chọn mục",
+    "markDone": "Đánh dấu hoàn thành",
+    "markOpen": "Đánh dấu chưa xong",
+    "deleteItem": "Xóa mục"
   },
   "notifications": {
     "title": "Thông báo",
@@ -96,7 +104,9 @@
     "themeLight": "Sáng",
     "themeDark": "Tối",
     "langEn": "English",
-    "langVi": "Tiếng Việt"
+    "langVi": "Tiếng Việt",
+    "signOutConfirmTitle": "Đăng xuất?",
+    "signOutConfirmMessage": "Bạn sẽ cần đăng nhập lại để truy cập không gian làm việc."
   },
   "settings": {
     "title": "Cài đặt",

@@ -81,6 +81,11 @@ describe('ProfileScreen', () => {
     expect(getByText('Hồ sơ')).toBeTruthy();
 
     fireEvent.press(getByTestId('signout-row'));
+    expect(signOut).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId('signout-confirm-dialog-cancel'));
+    expect(signOut).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId('signout-row'));
+    fireEvent.press(getByTestId('signout-confirm-dialog-confirm'));
     expect(signOut).toHaveBeenCalledTimes(1);
     unmount();
     store.dispatch(baseApi.util.resetApiState());

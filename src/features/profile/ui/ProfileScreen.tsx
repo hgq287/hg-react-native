@@ -11,6 +11,7 @@ import {useTheme} from '@shared/theme';
 import {
   Button,
   Card,
+  ConfirmDialog,
   ErrorBanner,
   FadeInView,
   Icon,
@@ -47,6 +48,7 @@ export function ProfileScreen({navigation}: Props) {
   const reducedMotion = useReducedMotion();
 
   const [editing, setEditing] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
 
@@ -290,7 +292,7 @@ export function ProfileScreen({navigation}: Props) {
 
             <ScalePressable
               accessibilityRole="button"
-              onPress={signOut}
+              onPress={() => setSignOutConfirmOpen(true)}
               testID="signout-row"
               style={[
                 styles.rowItemLast,
@@ -322,6 +324,22 @@ export function ProfileScreen({navigation}: Props) {
           </Card>
         </FadeInView>
       </View>
+
+      <ConfirmDialog
+        visible={signOutConfirmOpen}
+        title={t('profile.signOutConfirmTitle')}
+        message={t('profile.signOutConfirmMessage')}
+        confirmLabel={t('profile.signOut')}
+        cancelLabel={t('common.cancel')}
+        destructive
+        icon="log-out"
+        onCancel={() => setSignOutConfirmOpen(false)}
+        onConfirm={() => {
+          setSignOutConfirmOpen(false);
+          signOut();
+        }}
+        testID="signout-confirm-dialog"
+      />
     </Screen>
   );
 }

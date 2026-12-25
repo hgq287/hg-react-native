@@ -11,7 +11,9 @@
     "unexpectedError": "An unexpected error happened. Please try again.",
     "pullToRefresh": "Pull to refresh",
     "releaseToRefresh": "Release to refresh",
-    "refreshing": "Refreshing..."
+    "refreshing": "Refreshing...",
+    "undo": "Undo",
+    "dismiss": "Dismiss"
   },
   "bootstrap": {
     "loading": "Starting up...",
@@ -72,7 +74,13 @@
     "itemCategoryPlaceholder": "General",
     "emptyTitle": "No items yet",
     "emptySubtitle": "Add your first item above to test live API state.",
-    "itemsCount": "%{count} items"
+    "itemsCount": "%{count} items",
+    "itemDeleted": "Item deleted",
+    "itemRestored": "Item restored",
+    "itemActionsTitle": "Item options",
+    "markDone": "Mark as done",
+    "markOpen": "Mark as open",
+    "deleteItem": "Delete item"
   },
   "notifications": {
     "title": "Notifications",
@@ -96,7 +104,9 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "langEn": "English",
-    "langVi": "Tiếng Việt"
+    "langVi": "Tiếng Việt",
+    "signOutConfirmTitle": "Sign out?",
+    "signOutConfirmMessage": "You will need to sign in again to access your workspace."
   },
   "settings": {
     "title": "Settings",

@@ -146,3 +146,12 @@ This runs:
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Environment Flavors & Release Signing
+
+Use the `Makefile` shortcuts to run each environment flavor:
+
+- **iOS:** `make ios-dev`, `make ios-staging`, `make ios-prod` (wired through `ios/Config.debug.xcconfig`, `ios/Config.release.xcconfig`, and `ios/Configs/{Dev,Staging,Prod}.xcconfig`)
+- **Android:** `make android-dev`, `make android-staging`, `make android-prod` (wired via `productFlavors` in `android/app/build.gradle`)
+- **App icons & launch logos:** `make generate-icons` regenerates all iOS and Android icon and launch assets from `src/assets/brand/hg-logo.svg`
+- **Android release signing:** see [docs/android-release-keystore.md](docs/android-release-keystore.md) and `android/key.properties.example`, then build with `make android-bundle-prod`

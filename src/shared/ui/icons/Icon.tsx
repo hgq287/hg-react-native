@@ -31,7 +31,8 @@ export type IconName =
   | 'refresh'
   | 'inbox'
   | 'sparkles'
-  | 'shield';
+  | 'shield'
+  | 'more-horizontal';
 
 export type IconProps = {
   name: IconName;
@@ -298,6 +299,14 @@ export function Icon({
       case 'shield':
         return (
           <Path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" {...common} />
+        );
+      case 'more-horizontal':
+        return (
+          <>
+            <Circle cx="6" cy="12" r="1.4" fill={stroke} stroke="none" />
+            <Circle cx="12" cy="12" r="1.4" fill={stroke} stroke="none" />
+            <Circle cx="18" cy="12" r="1.4" fill={stroke} stroke="none" />
+          </>
         );
     }
   };

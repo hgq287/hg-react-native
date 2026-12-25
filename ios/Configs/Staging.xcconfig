@@ -1,0 +1,5 @@
+// Staging flavor metadata (pair with ENVFILE=.env.staging).
+#include "../Config.release.xcconfig"
+APP_ENV_NAME = staging
+APP_ENV_FILE = .env.staging
+APP_DISPLAY_NAME = HG Starter Staging

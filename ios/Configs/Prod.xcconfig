@@ -1,0 +1,5 @@
+// Production flavor metadata (pair with ENVFILE=.env.production).
+#include "../Config.release.xcconfig"
+APP_ENV_NAME = production
+APP_ENV_FILE = .env.production
+APP_DISPLAY_NAME = HG Starter

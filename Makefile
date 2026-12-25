@@ -1,14 +1,45 @@
 # Makefile for React Native (npm)
 
-.PHONY: ios android clean reinstall pods start reset-cache format format-check mock contract-test new-feature rename-app ci
+.PHONY: ios ios-dev ios-staging ios-prod android android-dev android-staging android-prod android-bundle-prod generate-icons clean reinstall pods start reset-cache format format-check mock contract-test new-feature rename-app check ci
 
-## Run the app on iOS simulator
+## Run the app on iOS simulator (default env)
 ios:
 	npx react-native run-ios
 
-## Run the app on Android emulator/device
-android:
-	npx react-native run-android
+## Run iOS with development env (.env.local if present, otherwise .env.development)
+ios-dev:
+	ENVFILE=$${ENVFILE:-$$(test -f .env.local && echo .env.local || echo .env.development)} npx react-native run-ios
+
+## Run iOS with staging env (.env.staging)
+ios-staging:
+	ENVFILE=.env.staging npx react-native run-ios
+
+## Run iOS with production env (.env.production)
+ios-prod:
+	ENVFILE=.env.production npx react-native run-ios
+
+## Run the app on Android emulator/device (default dev flavor)
+android: android-dev
+
+## Run Android dev flavor (.env.development)
+android-dev:
+	npx react-native run-android --mode=devDebug
+
+## Run Android staging flavor (.env.staging)
+android-staging:
+	npx react-native run-android --mode=stagingDebug
+
+## Run Android prod flavor (.env.production)
+android-prod:
+	npx react-native run-android --mode=prodDebug
+
+## Build a signed production Android App Bundle (AAB)
+android-bundle-prod:
+	cd android && ./gradlew bundleProdRelease
+
+## Regenerate iOS and Android app icons and launch logos from src/assets/brand/hg-logo.svg
+generate-icons:
+	node scripts/generate-app-icons.mjs
 
 ## Clear Metro bundler cache
 reset-cache:
@@ -55,6 +86,9 @@ new-feature:
 ## Rename the template app: make rename-app ARGS='--name "My App" --bundle-id com.acme.app --scheme myapp --dry-run'
 rename-app:
 	npm run rename-app -- $(ARGS)
+
+## Run all local quality checks
+check: ci
 
 ## Same quality gate as GitHub Actions
 ci:

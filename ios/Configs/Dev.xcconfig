@@ -1,0 +1,5 @@
+// Development flavor metadata (pair with ENVFILE=.env.development or .env.local).
+#include "../Config.debug.xcconfig"
+APP_ENV_NAME = development
+APP_ENV_FILE = .env.development
+APP_DISPLAY_NAME = HG Starter Dev

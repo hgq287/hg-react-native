@@ -13,7 +13,7 @@ import {linkingConfig} from '@navigation/linking';
 import {AppStore, createAppStore} from '@redux/store';
 import {I18nProvider} from '@shared/i18n';
 import {ThemeProvider, useTheme} from '@shared/theme';
-import {AppErrorBoundary} from '@shared/ui';
+import {AppErrorBoundary, ToastProvider} from '@shared/ui';
 import {AppContainer, createAppContainer} from './container';
 import {ContainerProvider, useContainer} from './ContainerContext';
 
@@ -74,7 +74,9 @@ export default function AppProviders({
           <ThemeProvider settingsRepo={container.settingsRepo}>
             <I18nProvider settingsRepo={container.settingsRepo}>
               <SafeAreaProvider>
-                <NavigationShell>{children}</NavigationShell>
+                <ToastProvider>
+                  <NavigationShell>{children}</NavigationShell>
+                </ToastProvider>
               </SafeAreaProvider>
             </I18nProvider>
           </ThemeProvider>
