@@ -8,6 +8,7 @@ describe('settingsRepository', () => {
       appearance: 'system',
       locale: null,
       onboardingDone: false,
+      biometricLockEnabled: false,
       lastEmail: null,
     });
   });
@@ -17,12 +18,14 @@ describe('settingsRepository', () => {
     repo.setAppearance('dark');
     repo.setLocale('vi');
     repo.setOnboardingDone(true);
+    repo.setBiometricLockEnabled(true);
     repo.setLastEmail('demo@example.com');
 
     expect(repo.load()).toEqual({
       appearance: 'dark',
       locale: 'vi',
       onboardingDone: true,
+      biometricLockEnabled: true,
       lastEmail: 'demo@example.com',
     });
 

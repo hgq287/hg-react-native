@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, waitFor} from '@testing-library/react-native';
+import {fireEvent, render, waitFor} from '@testing-library/react-native';
 
 import AppProviders from '@app/AppProviders';
 import {createAppContainer} from '@app/container';
@@ -65,6 +65,10 @@ describe('RootNavigator auth gating', () => {
       </AppProviders>,
     );
 
+    await waitFor(() => {
+      expect(getByTestId('onboarding-skip-btn')).toBeTruthy();
+    });
+    fireEvent.press(getByTestId('onboarding-skip-btn'));
     await waitFor(() => {
       expect(getByTestId('welcome-signin-btn')).toBeTruthy();
     });

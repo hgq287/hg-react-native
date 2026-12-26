@@ -14,5 +14,6 @@ export function createMmkvStorage(id = 'hg-app-storage'): KeyValueStorage {
       mmkv.remove(key);
     },
     clearAll: () => mmkv.clearAll(),
+    getAllKeys: () => mmkv.getAllKeys(),
   };
 }

@@ -7,6 +7,7 @@ export type AppSettings = {
   appearance: AppearanceMode;
   locale: SupportedLocale | null;
   onboardingDone: boolean;
+  biometricLockEnabled: boolean;
   lastEmail: string | null;
 };
 
@@ -15,6 +16,7 @@ export interface SettingsRepository {
   setAppearance(mode: AppearanceMode): void;
   setLocale(locale: SupportedLocale | null): void;
   setOnboardingDone(done: boolean): void;
+  setBiometricLockEnabled(enabled: boolean): void;
   setLastEmail(email: string | null): void;
   reset(): void;
 }
@@ -23,6 +25,7 @@ const KEYS = {
   appearance: 'settings.appearance',
   locale: 'settings.locale',
   onboardingDone: 'settings.onboardingDone',
+  biometricLockEnabled: 'settings.biometricLockEnabled',
   lastEmail: 'settings.lastEmail',
 } as const;
 
@@ -50,6 +53,8 @@ export function createSettingsRepository(
         appearance,
         locale,
         onboardingDone: storage.getBoolean(KEYS.onboardingDone) ?? false,
+        biometricLockEnabled:
+          storage.getBoolean(KEYS.biometricLockEnabled) ?? false,
         lastEmail: storage.getString(KEYS.lastEmail) ?? null,
       };
     },
@@ -70,6 +75,10 @@ export function createSettingsRepository(
       storage.setBoolean(KEYS.onboardingDone, done);
     },
 
+    setBiometricLockEnabled(enabled) {
+      storage.setBoolean(KEYS.biometricLockEnabled, enabled);
+    },
+
     setLastEmail(email) {
       if (!email) {
         storage.delete(KEYS.lastEmail);
@@ -82,6 +91,7 @@ export function createSettingsRepository(
       storage.delete(KEYS.appearance);
       storage.delete(KEYS.locale);
       storage.delete(KEYS.onboardingDone);
+      storage.delete(KEYS.biometricLockEnabled);
       storage.delete(KEYS.lastEmail);
     },
   };

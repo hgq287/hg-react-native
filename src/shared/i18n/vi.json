@@ -106,7 +106,17 @@
     "langEn": "English",
     "langVi": "Tiếng Việt",
     "signOutConfirmTitle": "Đăng xuất?",
-    "signOutConfirmMessage": "Bạn sẽ cần đăng nhập lại để truy cập không gian làm việc."
+    "signOutConfirmMessage": "Bạn sẽ cần đăng nhập lại để truy cập không gian làm việc.",
+    "biometricLock": "Khoa sinh trac hoc",
+    "biometricAvailable": "Bao ve ung dung bang %{type}",
+    "biometricUnavailable": "Thiet bi nay khong ho tro sinh trac hoc",
+    "biometricUnavailableToast": "Thiet bi nay khong ho tro xac thuc sinh trac hoc.",
+    "biometricEnabledToast": "Da bat khoa sinh trac hoc.",
+    "biometricDisabledToast": "Da tat khoa sinh trac hoc.",
+    "deleteAccount": "Xoa tai khoan",
+    "deleteAccountConfirmTitle": "Xoa tai khoan?",
+    "deleteAccountConfirmMessage": "Tai khoan va du lieu cua ban se bi xoa vinh vien. Hanh dong nay khong the hoan tac.",
+    "deleteAccountSuccess": "Da xoa tai khoan."
   },
   "settings": {
     "title": "Cài đặt",
@@ -120,6 +130,67 @@
     "mockBanner": "Nhãn Mock",
     "forgotPassword": "Quên mật khẩu",
     "enabled": "Bật",
-    "disabled": "Tắt"
+    "disabled": "Tắt",
+    "pushSection": "Thong bao day",
+    "pushPermission": "Quyen thong bao",
+    "pushToken": "Ma thiet bi",
+    "pushEnableCta": "Bat thong bao day",
+    "pushEnabledToast": "Da bat thong bao day.",
+    "pushNotRegistered": "Chua dang ky",
+    "onboardingSection": "Bat dau",
+    "replayOnboarding": "Xem lai gioi thieu",
+    "devMenuHint": "Cham them %{count} lan de mo Menu Nha phat trien"
+  },
+  "onboarding": {
+    "skip": "Bo qua",
+    "next": "Tiep tuc",
+    "getStarted": "Bat dau",
+    "slide1Title": "Kien truc khoi dau gon gang",
+    "slide1Body": "Chia tinh nang ro rang, quan ly trang thai Redux co kieu va lop dich vu de mo rong.",
+    "slide2Title": "Xac thuc va API san sang",
+    "slide2Body": "Ho tro lam moi token, luu tru bao mat, cau hinh tu xa va may chu gia lap cuc bo.",
+    "slide3Title": "Giao dien, chuyen dong va da ngon ngu",
+    "slide3Body": "Chuyen doi muot ma giua sang va toi, tieng Anh va tieng Viet, ho tro giam chuyen dong."
+  },
+  "gate": {
+    "updateTitle": "Can cap nhat",
+    "updateMessage": "Da co phien ban moi hon cua HG Starter. Vui long cap nhat ung dung de tiep tuc.",
+    "updateCta": "Cap nhat ngay",
+    "maintenanceTitle": "Dang bao tri",
+    "maintenanceMessage": "He thong dang bao tri dinh ky. Vui long thu lai sau it phut.",
+    "exitSimulation": "Thoat che do mo phong"
+  },
+  "biometric": {
+    "promptTitle": "Mo khoa HG Starter",
+    "lockedTitle": "Ung dung dang khoa",
+    "lockedSubtitle": "Xac minh danh tinh de quay lai khong gian lam viec.",
+    "unlockCta": "Mo khoa",
+    "failed": "Khong the xac minh danh tinh. Vui long thu lai."
+  },
+  "devMenu": {
+    "title": "Menu Nha phat trien",
+    "apiSection": "API hien tai",
+    "apiOverridePlaceholder": "http://localhost:4106",
+    "saveOverride": "Luu URL",
+    "resetOverride": "Dat lai",
+    "overrideSaved": "Da luu URL API. Khoi dong lai ung dung de ap dung.",
+    "overrideCleared": "Da xoa URL ghi de.",
+    "flagsSection": "Co tinh nang (truc tiep)",
+    "gateSection": "Mo phong cong cau hinh tu xa",
+    "simulateUpdate": "Bat cap nhat",
+    "simulateMaintenance": "Bao tri",
+    "clearGate": "Xoa",
+    "toolsSection": "Gioi thieu va thong bao day",
+    "resetOnboarding": "Dat lai gioi thieu",
+    "onboardingResetToast": "Da dat lai co gioi thieu.",
+    "simulatePush": "Mo phong lien ket thong bao day",
+    "pushSimulatedToast": "Da mo phong thong bao day.",
+    "telemetrySection": "Su kien gan day",
+    "clearTelemetry": "Xoa",
+    "noTelemetry": "Chua co su kien nao.",
+    "storageSection": "Khoa MMKV",
+    "noStorageKeys": "Chua co khoa nao.",
+    "errorSection": "Kiem tra ranh gioi loi",
+    "triggerError": "Kich hoat loi thu nghiem"
   }
 }

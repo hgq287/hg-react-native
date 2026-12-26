@@ -1,14 +1,23 @@
-import React, {useState} from 'react';
-import {Image, StyleSheet, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {Image, StyleSheet, Switch, View} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
+import {useContainer} from '@app/ContainerContext';
 import {isAppError} from '@core/errors/appError';
+import type {BiometryLabel} from '@core/security/biometricLock';
 import {useAuthActions} from '@features/auth';
 import type {ProfileStackParamList} from '@navigation/types';
-import {selectSessionUser, useAppSelector} from '@redux/store';
+import {setBiometricLockPreference} from '@redux/slices/preferencesSlice';
+import {
+  selectPreferences,
+  selectSessionUser,
+  useAppDispatch,
+  useAppSelector,
+} from '@redux/store';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
 import {
+  animateNextLayout,
   Button,
   Card,
   ConfirmDialog,
@@ -16,12 +25,12 @@ import {
   FadeInView,
   Icon,
   ScalePressable,
-  animateNextLayout,
-  useReducedMotion,
   Screen,
   SegmentedControl,
   Text,
   TextInput,
+  useReducedMotion,
+  useToast,
 } from '@shared/ui';
 import {useProfile} from '../hooks/useProfile';
 
@@ -41,16 +50,35 @@ function getInitials(name: string): string {
 export function ProfileScreen({navigation}: Props) {
   const {theme, mode, setMode} = useTheme();
   const {locale, setLocale, t} = useTranslation();
+  const toast = useToast();
+  const dispatch = useAppDispatch();
+  const {biometricLock, settingsRepo} = useContainer();
   const sessionUser = useAppSelector(selectSessionUser);
-  const {signOut} = useAuthActions();
+  const {biometricLockEnabled} = useAppSelector(selectPreferences);
+  const {signOut, deleteAccount} = useAuthActions();
   const {profile, isFetching, error, refetch, updateProfile, isUpdating} =
     useProfile();
   const reducedMotion = useReducedMotion();
 
   const [editing, setEditing] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [biometryType, setBiometryType] = useState<BiometryLabel>(null);
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    biometricLock.getBiometryType().then(type => {
+      if (mounted) {
+        setBiometryType(type);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [biometricLock]);
 
   const shownName =
     profile?.displayName ??
@@ -78,6 +106,44 @@ export function ProfileScreen({navigation}: Props) {
       bio: bio.trim(),
     });
     setEditingAnimated(false);
+  };
+
+  const handleToggleBiometric = (next: boolean) => {
+    if (next && !biometryType) {
+      toast.show({
+        message: t('profile.biometricUnavailableToast'),
+        tone: 'warning',
+      });
+      return;
+    }
+    settingsRepo.setBiometricLockEnabled(next);
+    dispatch(setBiometricLockPreference(next));
+    toast.show({
+      message: next
+        ? t('profile.biometricEnabledToast')
+        : t('profile.biometricDisabledToast'),
+      tone: 'success',
+    });
+  };
+
+  const handleDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteAccount();
+      setDeleteConfirmOpen(false);
+      toast.show({
+        message: t('profile.deleteAccountSuccess'),
+        tone: 'success',
+      });
+    } catch (err) {
+      setDeleteConfirmOpen(false);
+      toast.show({
+        message: isAppError(err) ? err.message : t('common.unexpectedError'),
+        tone: 'danger',
+      });
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -250,6 +316,46 @@ export function ProfileScreen({navigation}: Props) {
                 ]}
               />
             </View>
+
+            <View
+              style={[
+                styles.biometricRow,
+                {
+                  borderTopColor: theme.colors.border,
+                  paddingTop: theme.spacing.sm,
+                },
+              ]}>
+              <View
+                style={[styles.rowLeft, styles.flex1, {gap: theme.spacing.sm}]}>
+                <View
+                  style={[
+                    styles.rowIcon,
+                    {
+                      backgroundColor: theme.colors.primaryTint,
+                      borderRadius: theme.radii.sm,
+                    },
+                  ]}>
+                  <Icon name="lock" size={18} color={theme.colors.primary} />
+                </View>
+                <View style={styles.flex1}>
+                  <Text variant="bodyMedium">{t('profile.biometricLock')}</Text>
+                  <Text variant="caption" tone="muted">
+                    {biometryType
+                      ? t('profile.biometricAvailable', {type: biometryType})
+                      : t('profile.biometricUnavailable')}
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                testID="biometric-lock-switch"
+                value={biometricLockEnabled}
+                onValueChange={handleToggleBiometric}
+                trackColor={{
+                  false: theme.colors.borderStrong,
+                  true: theme.colors.primary,
+                }}
+              />
+            </View>
           </Card>
         </FadeInView>
 
@@ -295,9 +401,10 @@ export function ProfileScreen({navigation}: Props) {
               onPress={() => setSignOutConfirmOpen(true)}
               testID="signout-row"
               style={[
-                styles.rowItemLast,
+                styles.rowItem,
                 {
                   padding: theme.spacing.md,
+                  borderBottomColor: theme.colors.border,
                 },
               ]}>
               <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
@@ -313,6 +420,38 @@ export function ProfileScreen({navigation}: Props) {
                 </View>
                 <Text variant="bodyMedium" tone="danger">
                   {t('profile.signOut')}
+                </Text>
+              </View>
+              <Icon
+                name="chevron-right"
+                size={18}
+                color={theme.colors.danger}
+              />
+            </ScalePressable>
+
+            <ScalePressable
+              accessibilityRole="button"
+              onPress={() => setDeleteConfirmOpen(true)}
+              testID="delete-account-row"
+              style={[
+                styles.rowItemLast,
+                {
+                  padding: theme.spacing.md,
+                },
+              ]}>
+              <View style={[styles.rowLeft, {gap: theme.spacing.sm}]}>
+                <View
+                  style={[
+                    styles.rowIcon,
+                    {
+                      backgroundColor: theme.colors.dangerTint,
+                      borderRadius: theme.radii.sm,
+                    },
+                  ]}>
+                  <Icon name="trash" size={18} color={theme.colors.danger} />
+                </View>
+                <Text variant="bodyMedium" tone="danger">
+                  {t('profile.deleteAccount')}
                 </Text>
               </View>
               <Icon
@@ -339,6 +478,24 @@ export function ProfileScreen({navigation}: Props) {
           signOut();
         }}
         testID="signout-confirm-dialog"
+      />
+
+      <ConfirmDialog
+        visible={deleteConfirmOpen}
+        title={t('profile.deleteAccountConfirmTitle')}
+        message={t('profile.deleteAccountConfirmMessage')}
+        confirmLabel={t('profile.deleteAccount')}
+        cancelLabel={t('common.cancel')}
+        destructive
+        loading={isDeleting}
+        icon="trash"
+        onCancel={() => {
+          if (!isDeleting) {
+            setDeleteConfirmOpen(false);
+          }
+        }}
+        onConfirm={handleDeleteAccount}
+        testID="delete-account-confirm-dialog"
       />
     </Screen>
   );
@@ -380,6 +537,13 @@ const styles = StyleSheet.create({
   editForm: {
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  biometricRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   rowItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -394,6 +558,9 @@ const styles = StyleSheet.create({
   rowLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  flex1: {
+    flex: 1,
   },
   rowIcon: {
     width: 34,

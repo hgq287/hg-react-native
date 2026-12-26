@@ -25,6 +25,9 @@ export function createMemoryKeyValueStorage(): KeyValueStorage {
     clearAll() {
       map.clear();
     },
+    getAllKeys() {
+      return Array.from(map.keys());
+    },
   };
 }
 

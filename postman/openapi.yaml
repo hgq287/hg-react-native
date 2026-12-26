@@ -150,3 +150,21 @@ paths:
       responses:
         '200': {description: Deleted item}
         '404': {description: Not found}
+  /app/config:
+    get:
+      summary: Fetch remote app configuration and version gate
+      responses:
+        '200':
+          description: Remote configuration payload
+  /devices:
+    post:
+      summary: Register a push notification device token
+      responses:
+        '201':
+          description: Device registered
+  /devices/{token}:
+    delete:
+      summary: Unregister a push notification device token
+      responses:
+        '200':
+          description: Device unregistered

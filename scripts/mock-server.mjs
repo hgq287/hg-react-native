@@ -120,6 +120,7 @@ function createInitialState() {
     notificationsByUid,
     accessTokens: new Map(), // token -> { uid, expiresAt }
     refreshTokens: new Map(), // token -> { uid, used: boolean, revoked: boolean }
+    devices: new Map(), // token -> { uid, platform, registeredAt }
   };
 }
 
@@ -560,6 +561,31 @@ export function createMockServer(options = {}) {
       return;
     }
 
+    // GET app/config (unauthenticated remote config & gate)
+    if (req.method === 'GET' && route === 'app/config') {
+      const maintenanceParam = parsedUrl.searchParams.get('maintenance');
+      const minVersionParam = parsedUrl.searchParams.get('minVersion');
+      const maintenanceMode = maintenanceParam === 'true';
+      sendJson(res, 200, {
+        minSupportedVersion: minVersionParam || '0.0.1',
+        latestVersion: '0.0.1',
+        maintenanceMode,
+        maintenanceMessage: maintenanceMode
+          ? 'Scheduled maintenance is in progress.'
+          : null,
+        storeUrl: {
+          ios: 'https://apps.apple.com',
+          android: 'https://play.google.com',
+        },
+        flags: {
+          enableCrashReporting: true,
+          enableMockBanner: true,
+          enableForgotPassword: true,
+        },
+      });
+      return;
+    }
+
     // Protected routes
     const user = authenticate(req, res, requestId);
     if (!user) {
@@ -575,6 +601,65 @@ export function createMockServer(options = {}) {
         bio: user.bio,
         avatarUrl: user.avatarUrl,
       });
+      return;
+    }
+
+    // DELETE me (permanent account deletion)
+    if (req.method === 'DELETE' && route === 'me') {
+      state.users.delete(user.email);
+      state.itemsByUid.delete(user.uid);
+      state.notificationsByUid.delete(user.uid);
+      for (const [token, entry] of state.accessTokens.entries()) {
+        if (entry.uid === user.uid) {
+          state.accessTokens.delete(token);
+        }
+      }
+      for (const entry of state.refreshTokens.values()) {
+        if (entry.uid === user.uid) {
+          entry.revoked = true;
+        }
+      }
+      for (const [token, dev] of state.devices.entries()) {
+        if (dev.uid === user.uid) {
+          state.devices.delete(token);
+        }
+      }
+      sendJson(res, 200, {deleted: true});
+      return;
+    }
+
+    // POST devices (push notification token registration)
+    if (req.method === 'POST' && route === 'devices') {
+      const token = String(body.token || '').trim();
+      const platform = String(body.platform || 'ios').trim();
+      if (!token) {
+        sendError(
+          res,
+          422,
+          'VALIDATION_ERROR',
+          'Device token is required.',
+          requestId,
+          {token: 'Device token is required.'},
+        );
+        return;
+      }
+      const record = {
+        uid: user.uid,
+        token,
+        platform,
+        registeredAt: new Date().toISOString(),
+      };
+      state.devices.set(token, record);
+      sendJson(res, 201, record);
+      return;
+    }
+
+    // DELETE devices/:token
+    const deviceMatch = /^devices\/([^/]+)$/.exec(route);
+    if (req.method === 'DELETE' && deviceMatch) {
+      const token = decodeURIComponent(deviceMatch[1]);
+      state.devices.delete(token);
+      sendJson(res, 200, {deleted: true, token});
       return;
     }
 

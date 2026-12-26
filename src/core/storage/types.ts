@@ -16,4 +16,5 @@ export interface KeyValueStorage {
   setBoolean(key: string, value: boolean): void;
   delete(key: string): void;
   clearAll(): void;
+  getAllKeys(): string[];
 }

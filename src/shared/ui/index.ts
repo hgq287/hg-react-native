@@ -33,6 +33,9 @@ export type {IconName, IconProps} from './icons/Icon';
 export {
   ItemsEmptyIllustration,
   NotificationsEmptyIllustration,
+  OnboardingArchitectureIllustration,
+  OnboardingApiIllustration,
+  OnboardingThemeIllustration,
 } from './icons/Illustrations';
 export type {IllustrationProps} from './icons/Illustrations';
 export {LoadingView} from './LoadingView';

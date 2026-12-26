@@ -103,6 +103,7 @@ describe('useBootstrap', () => {
         signUp: jest.fn(),
         forgotPassword: jest.fn(),
         signOut: jest.fn(),
+        deleteAccount: jest.fn(),
       },
     });
     const store = createAppStore(container);

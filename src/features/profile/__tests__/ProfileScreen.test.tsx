@@ -59,6 +59,7 @@ describe('ProfileScreen', () => {
         signIn: jest.fn(),
         signUp: jest.fn(),
         forgotPassword: jest.fn(),
+        deleteAccount: jest.fn(),
         signOut,
       },
     });

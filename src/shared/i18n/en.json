@@ -106,7 +106,17 @@
     "langEn": "English",
     "langVi": "Tiếng Việt",
     "signOutConfirmTitle": "Sign out?",
-    "signOutConfirmMessage": "You will need to sign in again to access your workspace."
+    "signOutConfirmMessage": "You will need to sign in again to access your workspace.",
+    "biometricLock": "Biometric app lock",
+    "biometricAvailable": "Protect app with %{type}",
+    "biometricUnavailable": "Biometrics not available on this device",
+    "biometricUnavailableToast": "Biometric authentication is not available on this device.",
+    "biometricEnabledToast": "Biometric app lock enabled.",
+    "biometricDisabledToast": "Biometric app lock disabled.",
+    "deleteAccount": "Delete account",
+    "deleteAccountConfirmTitle": "Delete account?",
+    "deleteAccountConfirmMessage": "Your account and saved data will be permanently removed. This action cannot be undone.",
+    "deleteAccountSuccess": "Account deleted."
   },
   "settings": {
     "title": "Settings",
@@ -120,6 +130,67 @@
     "mockBanner": "Mock banner",
     "forgotPassword": "Forgot password",
     "enabled": "On",
-    "disabled": "Off"
+    "disabled": "Off",
+    "pushSection": "Push notifications",
+    "pushPermission": "Permission",
+    "pushToken": "Device token",
+    "pushEnableCta": "Enable push notifications",
+    "pushEnabledToast": "Push notifications enabled.",
+    "pushNotRegistered": "Not registered",
+    "onboardingSection": "Getting started",
+    "replayOnboarding": "Replay onboarding",
+    "devMenuHint": "%{count} more taps to open Developer Menu"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "getStarted": "Get started",
+    "slide1Title": "Clean starter architecture",
+    "slide1Body": "Organized features, typed Redux state, and clear service boundaries ready for real apps.",
+    "slide2Title": "Live auth and API layer",
+    "slide2Body": "Built-in token refresh, secure storage, remote config, and a local mock server out of the box.",
+    "slide3Title": "Themes, motion, and localization",
+    "slide3Body": "Switch smoothly between light and dark themes, English and Vietnamese, with reduced-motion support."
+  },
+  "gate": {
+    "updateTitle": "Update required",
+    "updateMessage": "A newer version of HG Starter is available. Please update the app to continue.",
+    "updateCta": "Update now",
+    "maintenanceTitle": "Under maintenance",
+    "maintenanceMessage": "We are performing scheduled maintenance. Please try again in a few minutes.",
+    "exitSimulation": "Exit simulation"
+  },
+  "biometric": {
+    "promptTitle": "Unlock HG Starter",
+    "lockedTitle": "App locked",
+    "lockedSubtitle": "Verify your identity to return to your workspace.",
+    "unlockCta": "Unlock",
+    "failed": "Could not verify your identity. Please try again."
+  },
+  "devMenu": {
+    "title": "Developer Menu",
+    "apiSection": "Runtime API",
+    "apiOverridePlaceholder": "http://localhost:4106",
+    "saveOverride": "Save override",
+    "resetOverride": "Reset",
+    "overrideSaved": "API override saved. Restart app to apply.",
+    "overrideCleared": "API override cleared.",
+    "flagsSection": "Feature flags (live)",
+    "gateSection": "Remote config gate simulator",
+    "simulateUpdate": "Force update",
+    "simulateMaintenance": "Maintenance",
+    "clearGate": "Clear",
+    "toolsSection": "Onboarding and push",
+    "resetOnboarding": "Reset onboarding",
+    "onboardingResetToast": "Onboarding flag reset.",
+    "simulatePush": "Simulate push deep-link",
+    "pushSimulatedToast": "Push notification simulated.",
+    "telemetrySection": "Recent telemetry",
+    "clearTelemetry": "Clear",
+    "noTelemetry": "No events recorded yet.",
+    "storageSection": "MMKV keys",
+    "noStorageKeys": "No keys stored.",
+    "errorSection": "Error boundary test",
+    "triggerError": "Trigger test crash"
   }
 }

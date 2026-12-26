@@ -234,6 +234,47 @@ describe('Mock backend API contract', () => {
     assert.ok(Date.now() - start >= 50);
   });
 
+  it('serves remote config, push device registration, and account deletion', async () => {
+    const cfgRes = await api('app/config');
+    assert.equal(cfgRes.status, 200);
+    assert.equal(cfgRes.json.maintenanceMode, false);
+    assert.equal(cfgRes.json.minSupportedVersion, '0.0.1');
+
+    const simRes = await api('app/config?maintenance=true&minVersion=9.9.9');
+    assert.equal(simRes.status, 200);
+    assert.equal(simRes.json.maintenanceMode, true);
+    assert.equal(simRes.json.minSupportedVersion, '9.9.9');
+
+    const email = `delete-${Date.now()}@example.com`;
+    const signUp = await api('accounts/signup', {
+      method: 'POST',
+      body: {email, password: 'Password123!', displayName: 'Temp User'},
+    });
+    assert.equal(signUp.status, 201);
+    const authHeader = {Authorization: `Bearer ${signUp.json.idToken}`};
+
+    const reg = await api('devices', {
+      method: 'POST',
+      headers: authHeader,
+      body: {token: 'mock-push-token-ios', platform: 'ios'},
+    });
+    assert.equal(reg.status, 201);
+
+    const unreg = await api('devices/mock-push-token-ios', {
+      method: 'DELETE',
+      headers: authHeader,
+    });
+    assert.equal(unreg.status, 200);
+    assert.equal(unreg.json.deleted, true);
+
+    const del = await api('me', {method: 'DELETE', headers: authHeader});
+    assert.equal(del.status, 200);
+    assert.equal(del.json.deleted, true);
+
+    const afterDel = await api('me', {headers: authHeader});
+    assert.equal(afterDel.status, 401);
+  });
+
   it('keeps Postman collection v2.1, environments, and OpenAPI 3.1 valid and aligned', () => {
     const collection = JSON.parse(
       fs.readFileSync(

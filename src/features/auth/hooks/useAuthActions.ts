@@ -8,7 +8,7 @@ import type {SignInFormValues, SignUpFormValues} from '../model/authSchemas';
 
 export function useAuthActions() {
   const dispatch = useAppDispatch();
-  const {authService, settingsRepo, crashReporter} = useContainer();
+  const {authService, settingsRepo, crashReporter, analytics} = useContainer();
 
   const signIn = useCallback(
     async (values: SignInFormValues) => {
@@ -19,13 +19,15 @@ export function useAuthActions() {
         });
         settingsRepo.setLastEmail(user.email);
         crashReporter.setUser({id: user.uid, email: user.email});
+        analytics.identify(user.uid, {email: user.email});
+        analytics.track('auth.sign_in');
         dispatch(setSession(user));
         return user;
       } catch (error) {
         throw toAppError(error);
       }
     },
-    [authService, settingsRepo, crashReporter, dispatch],
+    [authService, settingsRepo, crashReporter, analytics, dispatch],
   );
 
   const signUp = useCallback(
@@ -38,35 +40,51 @@ export function useAuthActions() {
         });
         settingsRepo.setLastEmail(user.email);
         crashReporter.setUser({id: user.uid, email: user.email});
+        analytics.identify(user.uid, {email: user.email});
+        analytics.track('auth.sign_up');
         dispatch(setSession(user));
         return user;
       } catch (error) {
         throw toAppError(error);
       }
     },
-    [authService, settingsRepo, crashReporter, dispatch],
+    [authService, settingsRepo, crashReporter, analytics, dispatch],
   );
 
   const forgotPassword = useCallback(
     async (email: string) => {
       try {
+        analytics.track('auth.forgot_password');
         return await authService.forgotPassword(email.trim());
       } catch (error) {
         throw toAppError(error);
       }
     },
-    [authService],
+    [authService, analytics],
   );
 
   const signOut = useCallback(async () => {
+    analytics.track('auth.sign_out');
+    analytics.reset();
     await authService.signOut();
-  }, [authService]);
+  }, [authService, analytics]);
+
+  const deleteAccount = useCallback(async () => {
+    try {
+      await authService.deleteAccount();
+      analytics.track('account.deleted');
+      analytics.reset();
+    } catch (error) {
+      throw toAppError(error);
+    }
+  }, [authService, analytics]);
 
   return {
     signIn,
     signUp,
     forgotPassword,
     signOut,
+    deleteAccount,
     lastEmail: settingsRepo.load().lastEmail ?? '',
   };
 }

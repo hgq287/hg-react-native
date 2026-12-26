@@ -34,6 +34,7 @@ export interface AuthService {
   signUp(payload: SignUpPayload): Promise<AuthUser>;
   forgotPassword(email: string): Promise<ForgotPasswordResponse>;
   signOut(): Promise<void>;
+  deleteAccount(): Promise<void>;
 }
 
 export type AuthServiceDeps = {
@@ -119,6 +120,12 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
           });
         }
       }
+      await tokenStore.clear();
+      sessionEvents.notifyUnauthorized();
+    },
+
+    async deleteAccount(): Promise<void> {
+      await httpClient.delete('me');
       await tokenStore.clear();
       sessionEvents.notifyUnauthorized();
     },

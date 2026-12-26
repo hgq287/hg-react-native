@@ -155,3 +155,13 @@ Use the `Makefile` shortcuts to run each environment flavor:
 - **Android:** `make android-dev`, `make android-staging`, `make android-prod` (wired via `productFlavors` in `android/app/build.gradle`)
 - **App icons & launch logos:** `make generate-icons` regenerates all iOS and Android icon and launch assets from `src/assets/brand/hg-logo.svg`
 - **Android release signing:** see [docs/android-release-keystore.md](docs/android-release-keystore.md) and `android/key.properties.example`, then build with `make android-bundle-prod`
+
+## Core services and starter flows
+
+- **Telemetry (`src/core/telemetry/`)**: decoupled crash reporting and analytics adapters with a 50-event in-memory ring buffer.
+- **Remote config and version gate (`src/core/remoteConfig/`)**: fail-open `GET /v1/app/config` check supporting force update and maintenance screens.
+- **Push notifications (`src/core/notifications/`)**: permission, token, deep-link open listener, and `/v1/devices` registration adapter.
+- **Biometric app lock (`src/core/security/biometricLock.ts`)**: Keychain-backed Face ID / Touch ID lock toggle in Profile and foreground lock overlay.
+- **First-run onboarding (`src/features/onboarding/`)**: 3-slide swipeable onboarding with custom SVG illustrations, localized in English and Vietnamese.
+- **Account deletion**: `DELETE /v1/me` confirmation flow in Profile.
+- **Hidden Developer Menu**: in `__DEV__`, tap the App Version row in Settings 5 times within 3 seconds to inspect API overrides, live feature flags, gate simulation, onboarding/push tools, telemetry, MMKV keys, and error boundary testing.

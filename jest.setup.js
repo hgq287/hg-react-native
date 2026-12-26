@@ -1,5 +1,13 @@
 jest.mock('react-native-keychain', () => ({
-  ACCESSIBLE: {AFTER_FIRST_UNLOCK: 'AccessibleAfterFirstUnlock'},
+  ACCESSIBLE: {
+    AFTER_FIRST_UNLOCK: 'AccessibleAfterFirstUnlock',
+    WHEN_PASSCODE_SET_THIS_DEVICE_ONLY:
+      'AccessibleWhenPasscodeSetThisDeviceOnly',
+  },
+  ACCESS_CONTROL: {
+    BIOMETRY_ANY_OR_DEVICE_PASSCODE: 'BiometryAnyOrDevicePasscode',
+  },
+  getSupportedBiometryType: jest.fn(async () => 'FaceID'),
   setGenericPassword: jest.fn(async () => true),
   getGenericPassword: jest.fn(async () => false),
   resetGenericPassword: jest.fn(async () => true),

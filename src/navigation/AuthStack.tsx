@@ -7,6 +7,8 @@ import {
   SignUpScreen,
   WelcomeScreen,
 } from '@features/auth';
+import {OnboardingScreen} from '@features/onboarding';
+import {selectPreferences, useAppSelector} from '@redux/store';
 import {useTheme} from '@shared/theme';
 import type {AuthStackParamList} from './types';
 
@@ -14,14 +16,17 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export default function AuthStack() {
   const {theme, isDark} = useTheme();
+  const {onboardingDone} = useAppSelector(selectPreferences);
 
   return (
     <Stack.Navigator
+      initialRouteName={onboardingDone ? 'Welcome' : 'Onboarding'}
       screenOptions={{
         headerShown: false,
-        statusBarStyle: isDark ? 'light' : 'dark',
         contentStyle: {backgroundColor: theme.colors.canvas},
+        statusBarStyle: isDark ? 'light' : 'dark',
       }}>
+      <Stack.Screen name="Onboarding" component={OnboardingScreen} />
       <Stack.Screen
         name="Welcome"
         component={WelcomeScreen}

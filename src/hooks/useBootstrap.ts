@@ -13,8 +13,14 @@ import type {BootstrapStatus} from '@src/types/asyncStatus';
 
 export function useBootstrap() {
   const dispatch = useAppDispatch();
-  const {authService, settingsRepo, sessionEvents, crashReporter} =
-    useContainer();
+  const {
+    authService,
+    settingsRepo,
+    sessionEvents,
+    crashReporter,
+    analytics,
+    remoteConfig,
+  } = useContainer();
   const [status, setStatus] = useState<BootstrapStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -30,6 +36,7 @@ export function useBootstrap() {
       dispatch(clearSession());
       dispatch(baseApi.util.resetApiState());
       crashReporter.setUser(null);
+      analytics.reset();
     });
 
     async function boot() {
@@ -37,19 +44,24 @@ export function useBootstrap() {
       setError(null);
       try {
         const settings = settingsRepo.load();
-        const user = await authService.hydrate();
+        const [user] = await Promise.all([
+          authService.hydrate(),
+          remoteConfig.fetch(),
+        ]);
         if (!cancelled) {
           dispatch(
             hydratePreferences({
               appearance: settings.appearance,
               locale: settings.locale,
               onboardingDone: settings.onboardingDone,
+              biometricLockEnabled: settings.biometricLockEnabled,
             }),
           );
           dispatch(setSession(user));
           dispatch(setHydrated(true));
           if (user) {
             crashReporter.setUser({id: user.uid, email: user.email});
+            analytics.identify(user.uid, {email: user.email});
           }
           setStatus('ready');
         }
@@ -74,6 +86,8 @@ export function useBootstrap() {
     settingsRepo,
     sessionEvents,
     crashReporter,
+    analytics,
+    remoteConfig,
     attempt,
   ]);
 

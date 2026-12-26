@@ -6,6 +6,7 @@ export const linkingConfig: LinkingOptions<RootParamList> = {
   prefixes: ['hgapp://', 'https://hgapp.example.com'],
   config: {
     screens: {
+      Onboarding: 'onboarding',
       Welcome: 'welcome',
       SignIn: 'signin',
       SignUp: 'signup',
