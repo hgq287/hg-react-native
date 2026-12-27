@@ -1,0 +1,7 @@
+app_identifier(ENV.fetch('IOS_BUNDLE_ID', 'org.reactjs.native.example.HGReactNative'))
+apple_id(ENV.fetch('APPLE_ID', ''))
+itc_team_id(ENV.fetch('ITC_TEAM_ID', ''))
+team_id(ENV.fetch('APPLE_TEAM_ID', ''))
+
+package_name(ENV.fetch('ANDROID_PACKAGE_NAME', 'com.hgreactnative'))
+json_key_file(ENV.fetch('PLAY_STORE_JSON_KEY_FILE', ''))

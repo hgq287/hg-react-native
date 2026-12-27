@@ -72,7 +72,7 @@ export function HeaderBar({
       </View>
 
       <View style={styles.center}>
-        <Text variant="heading" numberOfLines={1}>
+        <Text variant="heading" numberOfLines={1} accessibilityRole="header">
           {title}
         </Text>
       </View>
@@ -101,8 +101,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backButton: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },

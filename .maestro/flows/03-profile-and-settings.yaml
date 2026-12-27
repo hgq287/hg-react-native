@@ -1,0 +1,14 @@
+appId: ${MAESTRO_APP_ID:-org.reactjs.native.example.HGReactNative}
+name: Profile and Settings Navigation
+---
+- tapOn:
+    id: tab-notifications
+- assertVisible: Alerts
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: open-settings-row
+- tapOn:
+    id: open-settings-row
+- assertVisible:
+    id: app-version-row

@@ -13,6 +13,7 @@ import {
   PushNotificationAdapter,
   PushRegistrationService,
 } from '@core/notifications';
+import {createOfflineMutationQueue, OfflineMutationQueue} from '@core/offline';
 import {
   createRemoteConfigService,
   RemoteConfigService,
@@ -60,6 +61,7 @@ export interface AppContainer {
   pushAdapter: PushNotificationAdapter;
   pushRegistration: PushRegistrationService;
   biometricLock: BiometricLockService;
+  offlineQueue: OfflineMutationQueue;
 }
 
 export type AppContainerOverrides = Partial<AppContainer>;
@@ -143,6 +145,14 @@ export function createAppContainer(
       logger,
     });
   const biometricLock = overrides.biometricLock ?? createBiometricLockService();
+  const offlineQueue =
+    overrides.offlineQueue ??
+    createOfflineMutationQueue({
+      kvStorage,
+      httpClient,
+      networkMonitor,
+      logger,
+    });
 
   return {
     config,
@@ -162,5 +172,6 @@ export function createAppContainer(
     pushAdapter,
     pushRegistration,
     biometricLock,
+    offlineQueue,
   };
 }

@@ -1,0 +1,6 @@
+appId: ${MAESTRO_APP_ID:-org.reactjs.native.example.HGReactNative}
+name: Full Smoke Suite
+---
+- runFlow: 01-onboarding-and-signin.yaml
+- runFlow: 02-items-crud-and-undo.yaml
+- runFlow: 03-profile-and-settings.yaml

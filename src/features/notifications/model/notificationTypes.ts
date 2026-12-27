@@ -12,4 +12,6 @@ export type NotificationsPageResponse = {
   limit: number;
   total: number;
   unreadCount: number;
+  nextCursor?: string | null;
+  hasMore?: boolean;
 };

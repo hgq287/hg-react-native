@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, StyleSheet} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '@shared/theme';
 import {FadeInView} from './motion';
@@ -22,31 +22,38 @@ export function ErrorBanner({
   const {theme} = useTheme();
 
   return (
-    <FadeInView
-      offsetY={-6}
-      duration={200}
-      testID={testID ?? 'error-banner'}
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.colors.dangerTint,
-          borderColor: theme.colors.danger,
-          borderRadius: theme.radii.md,
-          padding: theme.spacing.sm,
-          gap: theme.spacing.xs,
-        },
-      ]}>
-      <Icon name="alert-circle" size={18} color={theme.colors.danger} />
-      <Text variant="caption" tone="danger" style={styles.text}>
-        {message}
-      </Text>
-      {onRetry ? (
-        <Pressable onPress={onRetry} hitSlop={8}>
-          <Text variant="label" tone="danger">
-            {retryLabel}
-          </Text>
-        </Pressable>
-      ) : null}
+    <FadeInView offsetY={-6} duration={200}>
+      <View
+        testID={testID ?? 'error-banner'}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="assertive"
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.colors.dangerTint,
+            borderColor: theme.colors.danger,
+            borderRadius: theme.radii.md,
+            padding: theme.spacing.sm,
+            gap: theme.spacing.xs,
+          },
+        ]}>
+        <Icon name="alert-circle" size={18} color={theme.colors.danger} />
+        <Text variant="caption" tone="danger" style={styles.text}>
+          {message}
+        </Text>
+        {onRetry ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={retryLabel}
+            onPress={onRetry}
+            hitSlop={12}
+            style={styles.retryBtn}>
+            <Text variant="label" tone="danger">
+              {retryLabel}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
     </FadeInView>
   );
 }
@@ -59,5 +66,10 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+  },
+  retryBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
 });

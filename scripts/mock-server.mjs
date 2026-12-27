@@ -84,6 +84,19 @@ function createInitialState() {
       status: 'open',
       createdAt: '2026-12-22T11:15:00.000Z',
     },
+    ...Array.from({length: 22}, (_, index) => {
+      const n = index + 4;
+      const categories = ['Setup', 'Navigation', 'Security', 'UI', 'Release'];
+      return {
+        id: `item_${n}`,
+        title: `Starter checklist task #${n}`,
+        category: categories[index % categories.length],
+        status: index % 3 === 0 ? 'done' : 'open',
+        createdAt: new Date(
+          Date.UTC(2026, 11, 20, 8, 0) - n * 3600000,
+        ).toISOString(),
+      };
+    }),
   ]);
 
   itemsByUid.set('usr_empty_3', []);
@@ -110,6 +123,18 @@ function createInitialState() {
       read: true,
       createdAt: '2026-12-21T17:45:00.000Z',
     },
+    ...Array.from({length: 12}, (_, index) => {
+      const n = index + 4;
+      return {
+        id: `notif_${n}`,
+        title: `Activity update #${n}`,
+        body: `Background sync completed for workspace batch ${n}.`,
+        read: true,
+        createdAt: new Date(
+          Date.UTC(2026, 11, 21, 16, 0) - n * 3600000,
+        ).toISOString(),
+      };
+    }),
   ]);
 
   notificationsByUid.set('usr_empty_3', []);
@@ -121,6 +146,7 @@ function createInitialState() {
     accessTokens: new Map(), // token -> { uid, expiresAt }
     refreshTokens: new Map(), // token -> { uid, used: boolean, revoked: boolean }
     devices: new Map(), // token -> { uid, platform, registeredAt }
+    idempotencyKeys: new Map(), // "${uid}:${key}" -> created item
   };
 }
 
@@ -151,7 +177,7 @@ function sendJson(res, status, payload, extraHeaders = {}) {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers':
-      'Content-Type,Authorization,Accept,X-Request-Id,x-mock-status,x-mock-delay-ms,x-mock-error,x-mock-retry-after',
+      'Content-Type,Authorization,Accept,X-Request-Id,Idempotency-Key,x-mock-status,x-mock-delay-ms,x-mock-error,x-mock-retry-after',
     ...extraHeaders,
   });
   res.end(JSON.stringify(payload));
@@ -681,16 +707,24 @@ export function createMockServer(options = {}) {
       return;
     }
 
-    // GET notifications (paginated)
+    // GET notifications (cursor or page paginated)
     if (req.method === 'GET' && route === 'notifications') {
       const all = state.notificationsByUid.get(user.uid) || [];
+      const cursor = parsedUrl.searchParams.get('cursor');
       const page = Math.max(1, Number(parsedUrl.searchParams.get('page') || 1));
       const limit = Math.max(
         1,
         Math.min(50, Number(parsedUrl.searchParams.get('limit') || 20)),
       );
-      const start = (page - 1) * limit;
+      let start = (page - 1) * limit;
+      if (cursor) {
+        const cursorIdx = all.findIndex(n => n.id === cursor);
+        start = cursorIdx >= 0 ? cursorIdx + 1 : all.length;
+      }
       const items = all.slice(start, start + limit);
+      const hasMore = start + items.length < all.length;
+      const nextCursor =
+        hasMore && items.length > 0 ? items[items.length - 1].id : null;
       const unreadCount = all.filter(n => !n.read).length;
       sendJson(res, 200, {
         items,
@@ -698,6 +732,8 @@ export function createMockServer(options = {}) {
         limit,
         total: all.length,
         unreadCount,
+        nextCursor,
+        hasMore,
       });
       return;
     }
@@ -722,15 +758,70 @@ export function createMockServer(options = {}) {
       return;
     }
 
-    // GET items
+    // GET items (cursor pagination, search q, status filter)
     if (req.method === 'GET' && route === 'items') {
-      const items = state.itemsByUid.get(user.uid) || [];
-      sendJson(res, 200, {items, total: items.length});
+      const all = state.itemsByUid.get(user.uid) || [];
+      const q = String(parsedUrl.searchParams.get('q') || '')
+        .trim()
+        .toLowerCase();
+      const status = String(parsedUrl.searchParams.get('status') || 'all');
+      const filtered = all.filter(item => {
+        if (status === 'open' && item.status !== 'open') {
+          return false;
+        }
+        if (status === 'done' && item.status !== 'done') {
+          return false;
+        }
+        if (q) {
+          const hay = `${item.title} ${item.category}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      const cursor = parsedUrl.searchParams.get('cursor');
+      const rawLimit = parsedUrl.searchParams.get('limit');
+      const limit = rawLimit
+        ? Math.max(1, Math.min(100, Number(rawLimit) || 20))
+        : null;
+
+      let start = 0;
+      if (cursor) {
+        const cursorIdx = filtered.findIndex(i => i.id === cursor);
+        start = cursorIdx >= 0 ? cursorIdx + 1 : filtered.length;
+      }
+
+      const items =
+        limit !== null
+          ? filtered.slice(start, start + limit)
+          : filtered.slice(start);
+      const hasMore = limit !== null && start + items.length < filtered.length;
+      const nextCursor =
+        hasMore && items.length > 0 ? items[items.length - 1].id : null;
+
+      sendJson(res, 200, {
+        items,
+        nextCursor,
+        hasMore,
+        total: filtered.length,
+      });
       return;
     }
 
-    // POST items
+    // POST items (supports Idempotency-Key deduplication)
     if (req.method === 'POST' && route === 'items') {
+      const idempotencyKey = String(
+        req.headers['idempotency-key'] || '',
+      ).trim();
+      if (idempotencyKey) {
+        const scopedKey = `${user.uid}:${idempotencyKey}`;
+        const existing = state.idempotencyKeys.get(scopedKey);
+        if (existing) {
+          sendJson(res, 200, existing);
+          return;
+        }
+      }
+
       const title = String(body.title || '').trim();
       if (!title) {
         sendError(
@@ -753,6 +844,9 @@ export function createMockServer(options = {}) {
       };
       list.unshift(created);
       state.itemsByUid.set(user.uid, list);
+      if (idempotencyKey) {
+        state.idempotencyKeys.set(`${user.uid}:${idempotencyKey}`, created);
+      }
       sendJson(res, 201, created);
       return;
     }

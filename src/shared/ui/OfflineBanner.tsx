@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
@@ -9,9 +9,15 @@ import {Text} from './Text';
 
 export type OfflineBannerProps = {
   visible: boolean;
+  isOffline?: boolean;
+  pendingCount?: number;
 };
 
-export function OfflineBanner({visible}: OfflineBannerProps) {
+export function OfflineBanner({
+  visible,
+  isOffline = true,
+  pendingCount = 0,
+}: OfflineBannerProps) {
   const {theme} = useTheme();
   const {t} = useTranslation();
 
@@ -19,25 +25,38 @@ export function OfflineBanner({visible}: OfflineBannerProps) {
     return null;
   }
 
+  const label =
+    isOffline && pendingCount > 0
+      ? t('common.offlineWithPending', {count: pendingCount})
+      : isOffline
+        ? t('common.offline')
+        : t('common.pendingSync', {count: pendingCount});
+
   return (
-    <FadeInView
-      offsetY={-8}
-      duration={220}
-      testID="offline-banner"
-      style={[
-        styles.banner,
-        {
-          backgroundColor: theme.colors.warningTint,
-          borderBottomColor: theme.colors.border,
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.xs,
-          gap: theme.spacing.xs,
-        },
-      ]}>
-      <Icon name="wifi-off" size={16} color={theme.colors.warning} />
-      <Text variant="caption" tone="warning" style={styles.text}>
-        {t('common.offline')}
-      </Text>
+    <FadeInView offsetY={-8} duration={220}>
+      <View
+        testID="offline-banner"
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        style={[
+          styles.banner,
+          {
+            backgroundColor: theme.colors.warningTint,
+            borderBottomColor: theme.colors.border,
+            paddingHorizontal: theme.spacing.md,
+            paddingVertical: theme.spacing.xs,
+            gap: theme.spacing.xs,
+          },
+        ]}>
+        <Icon
+          name={isOffline ? 'wifi-off' : 'refresh'}
+          size={16}
+          color={theme.colors.warning}
+        />
+        <Text variant="caption" tone="warning" style={styles.text}>
+          {label}
+        </Text>
+      </View>
     </FadeInView>
   );
 }

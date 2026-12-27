@@ -13,7 +13,11 @@
     "releaseToRefresh": "Thả ra để làm mới",
     "refreshing": "Đang làm mới...",
     "undo": "Hoàn tác",
-    "dismiss": "Đóng"
+    "dismiss": "Đóng",
+    "pendingSync": "Cho dong bo (%{count})",
+    "offlineWithPending": "Ngoai tuyen. Cho dong bo (%{count})",
+    "loadingMore": "Dang tai them...",
+    "endOfList": "Da hien thi tat ca muc."
   },
   "bootstrap": {
     "loading": "Đang khởi động...",
@@ -80,7 +84,12 @@
     "itemActionsTitle": "Tùy chọn mục",
     "markDone": "Đánh dấu hoàn thành",
     "markOpen": "Đánh dấu chưa xong",
-    "deleteItem": "Xóa mục"
+    "deleteItem": "Xóa mục",
+    "queuedOfflineToast": "Da luu ngoai tuyen. Se dong bo khi co mang.",
+    "searchPlaceholder": "Tim kiem muc...",
+    "filterAll": "Tat ca",
+    "filterOpen": "Dang mo",
+    "filterDone": "Hoan thanh"
   },
   "notifications": {
     "title": "Thông báo",
@@ -191,6 +200,10 @@
     "storageSection": "Khoa MMKV",
     "noStorageKeys": "Chua co khoa nao.",
     "errorSection": "Kiem tra ranh gioi loi",
-    "triggerError": "Kich hoat loi thu nghiem"
+    "triggerError": "Kich hoat loi thu nghiem",
+    "offlineQueueSection": "Hang doi ngoai tuyen",
+    "flushQueue": "Dong bo ngay",
+    "clearQueue": "Xoa",
+    "queueEmpty": "Khong co thao tac cho dong bo."
   }
 }

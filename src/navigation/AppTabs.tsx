@@ -157,6 +157,8 @@ export default function AppTabs() {
         component={HomeNavigator}
         options={{
           title: t('tabs.home'),
+          tabBarButtonTestID: 'tab-home',
+          tabBarAccessibilityLabel: t('tabs.home'),
           tabBarIcon: ({focused}) => <TabIcon name="home" focused={focused} />,
         }}
       />
@@ -165,6 +167,8 @@ export default function AppTabs() {
         component={NotificationsNavigator}
         options={{
           title: t('tabs.notifications'),
+          tabBarButtonTestID: 'tab-notifications',
+          tabBarAccessibilityLabel: t('tabs.notifications'),
           tabBarIcon: ({focused}) => (
             <TabIcon name="bell" focused={focused} showDot={unreadCount > 0} />
           ),
@@ -175,6 +179,8 @@ export default function AppTabs() {
         component={ProfileNavigator}
         options={{
           title: t('tabs.profile'),
+          tabBarButtonTestID: 'tab-profile',
+          tabBarAccessibilityLabel: t('tabs.profile'),
           tabBarIcon: ({focused}) => <TabIcon name="user" focused={focused} />,
         }}
       />

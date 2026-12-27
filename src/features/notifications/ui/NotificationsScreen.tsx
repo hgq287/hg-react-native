@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, View} from 'react-native';
 
 import {isAppError} from '@core/errors/appError';
 import {useTranslation} from '@shared/i18n';
@@ -38,8 +38,18 @@ function formatTimestamp(iso: string): string {
 export function NotificationsScreen() {
   const {theme} = useTheme();
   const {t} = useTranslation();
-  const {items, unreadCount, isLoading, isFetching, error, refetch, markRead} =
-    useNotifications();
+  const {
+    items,
+    unreadCount,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+    markRead,
+  } = useNotifications();
   const reducedMotion = useReducedMotion();
 
   const renderItem = ({
@@ -156,6 +166,8 @@ export function NotificationsScreen() {
         onRefresh={() => {
           refetch();
         }}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.4}
         keyExtractor={item => item.id}
         renderItem={renderItem}
         contentContainerStyle={[
@@ -185,6 +197,24 @@ export function NotificationsScreen() {
               />
             ) : null}
           </View>
+        }
+        ListFooterComponent={
+          isLoadingMore ? (
+            <View
+              testID="notifications-loading-more"
+              style={[styles.footer, {paddingVertical: theme.spacing.md}]}>
+              <ActivityIndicator size="small" color={theme.colors.primary} />
+              <Text variant="caption" tone="muted">
+                {t('common.loadingMore')}
+              </Text>
+            </View>
+          ) : !hasMore && items.length > 0 ? (
+            <View style={[styles.footer, {paddingVertical: theme.spacing.sm}]}>
+              <Text variant="caption" tone="muted">
+                {t('common.endOfList')}
+              </Text>
+            </View>
+          ) : undefined
         }
         ListEmptyComponent={
           <EmptyState
@@ -231,5 +261,11 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     marginTop: 6,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
 });

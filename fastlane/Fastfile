@@ -1,0 +1,85 @@
+default_platform(:ios)
+
+platform :ios do
+  private_lane :build_and_upload do |options|
+    flavor = options[:flavor]
+    env_file = options[:env_file]
+    ENV['ENVFILE'] = env_file
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch('APP_STORE_CONNECT_API_KEY_ID'),
+      issuer_id: ENV.fetch('APP_STORE_CONNECT_ISSUER_ID'),
+      key_content: ENV.fetch('APP_STORE_CONNECT_API_KEY_CONTENT'),
+      is_key_content_base64: true
+    )
+
+    match(type: 'appstore', api_key: api_key, readonly: is_ci)
+
+    build_app(
+      workspace: 'ios/HGReactNative.xcworkspace',
+      scheme: 'HGReactNative',
+      configuration: 'Release',
+      export_method: 'app-store',
+      output_directory: "ios/build/#{flavor}"
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc 'Build and upload dev flavor to TestFlight'
+  lane :beta_dev do
+    build_and_upload(flavor: 'dev', env_file: '.env.development')
+  end
+
+  desc 'Build and upload staging flavor to TestFlight'
+  lane :beta_staging do
+    build_and_upload(flavor: 'staging', env_file: '.env.staging')
+  end
+
+  desc 'Build and upload production flavor to TestFlight'
+  lane :release_prod do
+    build_and_upload(flavor: 'prod', env_file: '.env.production')
+  end
+end
+
+platform :android do
+  private_lane :build_and_supply do |options|
+    flavor = options[:flavor]
+    track = options[:track]
+
+    gradle(
+      project_dir: 'android',
+      task: 'bundle',
+      flavor: flavor,
+      build_type: 'Release',
+      flags: '--no-daemon'
+    )
+
+    upload_to_play_store(
+      track: track,
+      aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      json_key_data: ENV['PLAY_STORE_JSON_KEY_DATA'],
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc 'Build dev AAB and upload to Play Console internal track'
+  lane :internal_dev do
+    build_and_supply(flavor: 'Dev', track: 'internal')
+  end
+
+  desc 'Build staging AAB and upload to Play Console internal track'
+  lane :internal_staging do
+    build_and_supply(flavor: 'Staging', track: 'internal')
+  end
+
+  desc 'Build production AAB and upload to Play Console production track'
+  lane :release_prod do
+    build_and_supply(flavor: 'Prod', track: 'production')
+  end
+end

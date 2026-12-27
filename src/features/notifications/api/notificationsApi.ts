@@ -8,14 +8,16 @@ export const notificationsApi = baseApi.injectEndpoints({
   endpoints: builder => ({
     getNotifications: builder.query<
       NotificationsPageResponse,
-      {page?: number; limit?: number} | void
+      {page?: number; limit?: number; cursor?: string} | void
     >({
       query: params => ({
         url: 'notifications',
         method: 'GET',
         params: {
-          page: params?.page ?? 1,
-          limit: params?.limit ?? 20,
+          ...(params?.cursor
+            ? {cursor: params.cursor}
+            : {page: params?.page ?? 1}),
+          limit: params?.limit ?? 10,
         },
       }),
       providesTags: ['Notifications'],
@@ -30,5 +32,8 @@ export const notificationsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const {useGetNotificationsQuery, useMarkNotificationReadMutation} =
-  notificationsApi;
+export const {
+  useGetNotificationsQuery,
+  useLazyGetNotificationsQuery,
+  useMarkNotificationReadMutation,
+} = notificationsApi;

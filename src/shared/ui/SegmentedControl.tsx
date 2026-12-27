@@ -95,7 +95,7 @@ export function SegmentedControl<T extends string>({
         return (
           <Pressable
             key={option.value}
-            accessibilityRole="button"
+            accessibilityRole="tab"
             accessibilityState={{selected}}
             testID={
               testIDPrefix ? `${testIDPrefix}-${option.value}` : undefined

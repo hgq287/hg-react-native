@@ -165,3 +165,10 @@ Use the `Makefile` shortcuts to run each environment flavor:
 - **First-run onboarding (`src/features/onboarding/`)**: 3-slide swipeable onboarding with custom SVG illustrations, localized in English and Vietnamese.
 - **Account deletion**: `DELETE /v1/me` confirmation flow in Profile.
 - **Hidden Developer Menu**: in `__DEV__`, tap the App Version row in Settings 5 times within 3 seconds to inspect API overrides, live feature flags, gate simulation, onboarding/push tools, telemetry, MMKV keys, and error boundary testing.
+
+## Pagination, offline sync, E2E, and release
+
+- **Cursor pagination and debounced search**: `GET /v1/items` and `GET /v1/notifications` support cursor pagination, search (`q`), and status filtering with `Idempotency-Key` deduplication on `POST /v1/items`.
+- **Persistent offline mutation queue (`src/core/offline/`)**: MMKV-backed FIFO queue with temp-ID mapping, exponential backoff, dead-letter handling on permanent 4xx errors, pending sync status in `OfflineBanner`, and inspection/flush controls in the Developer Menu.
+- **Maestro E2E tests (`.maestro/`)**: run `make e2e-ios` or `make e2e-android`. See [docs/e2e-maestro.md](docs/e2e-maestro.md).
+- **CI/CD and Fastlane (`.github/workflows/`, `fastlane/`)**: automated quality checks, native compile smokes, and manual release workflow. See [docs/ci-and-release.md](docs/ci-and-release.md).

@@ -5,6 +5,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {DEV_API_BASE_URL_OVERRIDE_KEY} from '@app/container';
 import {useContainer} from '@app/ContainerContext';
 import type {FeatureFlags} from '@core/config/env';
+import {useOfflineQueue} from '@core/offline';
 import type {TelemetryEvent} from '@core/telemetry';
 import {setOnboardingDonePreference} from '@redux/slices/preferencesSlice';
 import {useAppDispatch} from '@redux/store';
@@ -42,6 +43,7 @@ export function DevMenuModal({visible, onClose, onReplayOnboarding}: Props) {
   const {t} = useTranslation();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const offlineQueue = useOfflineQueue();
   const dispatch = useAppDispatch();
   const {
     config,
@@ -343,6 +345,57 @@ export function DevMenuModal({visible, onClose, onReplayOnboarding}: Props) {
                 </Text>
               ))
             )}
+          </Card>
+
+          <Card style={{gap: theme.spacing.sm}}>
+            <View style={styles.inlineRow}>
+              <Text variant="overline" tone="muted">
+                {t('devMenu.offlineQueueSection')} ({offlineQueue.pendingCount})
+              </Text>
+              <Badge
+                label={offlineQueue.isFlushing ? 'syncing' : 'idle'}
+                tone={offlineQueue.pendingCount > 0 ? 'accent' : 'neutral'}
+              />
+            </View>
+            {offlineQueue.pending.length === 0 ? (
+              <Text variant="caption" tone="muted">
+                {t('devMenu.queueEmpty')}
+              </Text>
+            ) : (
+              offlineQueue.pending.slice(0, 6).map(mut => (
+                <View
+                  key={mut.id}
+                  style={[
+                    styles.eventRow,
+                    {borderTopColor: theme.colors.border},
+                  ]}>
+                  <Badge label={mut.kind} tone="neutral" />
+                  <Text
+                    variant="caption"
+                    tone="secondary"
+                    numberOfLines={1}
+                    style={styles.flex1}>
+                    {mut.id} (tries: {mut.attempts})
+                  </Text>
+                </View>
+              ))
+            )}
+            <View style={[styles.buttonRow, {gap: theme.spacing.xs}]}>
+              <Button
+                label={t('devMenu.flushQueue')}
+                variant="secondary"
+                onPress={() => {
+                  offlineQueue.flush();
+                }}
+                testID="dev-flush-queue-btn"
+              />
+              <Button
+                label={t('devMenu.clearQueue')}
+                variant="ghost"
+                onPress={() => offlineQueue.clear()}
+                testID="dev-clear-queue-btn"
+              />
+            </View>
           </Card>
 
           <Card style={{gap: theme.spacing.sm}}>

@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Linking, StyleSheet, View} from 'react-native';
 
 import {useContainer} from '@app/ContainerContext';
+import {useOfflineQueue} from '@core/offline';
 import {useBootstrap} from '@hooks/useBootstrap';
 import AppTabs from '@navigation/AppTabs';
 import AuthStack from '@navigation/AuthStack';
@@ -21,6 +22,7 @@ export default function RootNavigator() {
   const {status, error, retry} = useBootstrap();
   const isHydrated = useAppSelector(selectIsHydrated);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const {pendingCount} = useOfflineQueue();
   const [online, setOnline] = useState(() => networkMonitor.isOnline());
   const [gate, setGate] = useState(() => remoteConfig.evaluateGate());
 
@@ -69,7 +71,11 @@ export default function RootNavigator() {
 
   return (
     <View style={styles.root}>
-      <OfflineBanner visible={!online} />
+      <OfflineBanner
+        visible={!online || pendingCount > 0}
+        isOffline={!online}
+        pendingCount={pendingCount}
+      />
       {isAuthenticated ? <AppTabs /> : <AuthStack />}
       <BiometricLockOverlay />
     </View>

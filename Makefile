@@ -1,6 +1,6 @@
 # Makefile for React Native (npm)
 
-.PHONY: ios ios-dev ios-staging ios-prod android android-dev android-staging android-prod android-bundle-prod generate-icons clean reinstall pods start reset-cache format format-check mock contract-test new-feature rename-app check ci
+.PHONY: e2e-ios e2e-android release-ios-staging release-android-staging ios ios-dev ios-staging ios-prod android android-dev android-staging android-prod android-bundle-prod generate-icons clean reinstall pods start reset-cache format format-check mock contract-test new-feature rename-app check ci
 
 ## Run the app on iOS simulator (default env)
 ios:
@@ -97,3 +97,19 @@ ci:
 	npm run typecheck
 	npm run test:ci
 	npm run contract-test
+
+## Run Maestro E2E smoke suite on iOS simulator
+e2e-ios:
+	MAESTRO_APP_ID=$${MAESTRO_APP_ID:-org.reactjs.native.example.HGReactNative} maestro test .maestro/flows/smoke.yaml
+
+## Run Maestro E2E smoke suite on Android emulator
+e2e-android:
+	MAESTRO_APP_ID=$${MAESTRO_APP_ID:-com.hgreactnative.dev} maestro test .maestro/flows/smoke.yaml
+
+## Run Fastlane iOS staging TestFlight lane
+release-ios-staging:
+	bundle exec fastlane ios beta_staging
+
+## Run Fastlane Android staging internal track lane
+release-android-staging:
+	bundle exec fastlane android internal_staging

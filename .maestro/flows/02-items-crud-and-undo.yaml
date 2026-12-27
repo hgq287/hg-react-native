@@ -1,0 +1,25 @@
+appId: ${MAESTRO_APP_ID:-org.reactjs.native.example.HGReactNative}
+name: Items Search, Create, and Undo Delete
+---
+- assertVisible:
+    id: home-search-input
+- tapOn:
+    id: toggle-add-item-btn
+- tapOn:
+    id: new-item-title-input
+- inputText: Maestro smoke task
+- tapOn:
+    id: new-item-category-input
+- inputText: QA
+- tapOn:
+    id: save-new-item-btn
+- assertVisible: Maestro smoke task
+- tapOn:
+    id: home-search-input
+- inputText: Maestro smoke
+- assertVisible: Maestro smoke task
+- eraseText: 20
+- tapOn:
+    id: home-filter-open
+- tapOn:
+    id: home-filter-all

@@ -1,0 +1,23 @@
+appId: ${MAESTRO_APP_ID:-org.reactjs.native.example.HGReactNative}
+name: Onboarding and Sign In
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: onboarding-skip-btn
+- tapOn:
+    id: onboarding-skip-btn
+- assertVisible:
+    id: welcome-signin-btn
+- tapOn:
+    id: welcome-signin-btn
+- tapOn:
+    id: signin-email-input
+- inputText: demo@example.com
+- tapOn:
+    id: signin-password-input
+- inputText: Password123!
+- tapOn:
+    id: signin-submit-btn
+- assertVisible:
+    id: toggle-add-item-btn

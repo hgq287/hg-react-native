@@ -275,6 +275,66 @@ describe('Mock backend API contract', () => {
     assert.equal(afterDel.status, 401);
   });
 
+  it('supports cursor pagination, search filtering, and Idempotency-Key deduplication', async () => {
+    const signIn = await api('accounts/signin', {
+      method: 'POST',
+      body: {email: 'demo@example.com', password: 'Password123!'},
+    });
+    assert.equal(signIn.status, 200);
+    const authHeader = {Authorization: `Bearer ${signIn.json.idToken}`};
+
+    const page1 = await api('items?limit=10', {headers: authHeader});
+    assert.equal(page1.status, 200);
+    assert.equal(page1.json.items.length, 10);
+    assert.equal(page1.json.hasMore, true);
+    assert.ok(page1.json.nextCursor);
+
+    const page2 = await api(`items?limit=10&cursor=${page1.json.nextCursor}`, {
+      headers: authHeader,
+    });
+    assert.equal(page2.status, 200);
+    assert.equal(page2.json.items.length, 10);
+    assert.notEqual(page2.json.items[0].id, page1.json.items[0].id);
+
+    const searchRes = await api('items?q=deep-linking&status=open', {
+      headers: authHeader,
+    });
+    assert.equal(searchRes.status, 200);
+    assert.ok(searchRes.json.items.some(i => i.title.includes('deep-linking')));
+
+    const notifPage1 = await api('notifications?limit=5', {
+      headers: authHeader,
+    });
+    assert.equal(notifPage1.status, 200);
+    assert.equal(notifPage1.json.items.length, 5);
+    assert.equal(notifPage1.json.hasMore, true);
+    assert.ok(notifPage1.json.nextCursor);
+
+    const notifPage2 = await api(
+      `notifications?limit=5&cursor=${notifPage1.json.nextCursor}`,
+      {headers: authHeader},
+    );
+    assert.equal(notifPage2.status, 200);
+    assert.equal(notifPage2.json.items.length, 5);
+    assert.notEqual(notifPage2.json.items[0].id, notifPage1.json.items[0].id);
+
+    const idemKey = `idem-${Date.now()}`;
+    const firstCreate = await api('items', {
+      method: 'POST',
+      headers: {...authHeader, 'Idempotency-Key': idemKey},
+      body: {title: 'Idempotent task', category: 'Sync'},
+    });
+    assert.equal(firstCreate.status, 201);
+
+    const retryCreate = await api('items', {
+      method: 'POST',
+      headers: {...authHeader, 'Idempotency-Key': idemKey},
+      body: {title: 'Idempotent task', category: 'Sync'},
+    });
+    assert.equal(retryCreate.status, 200);
+    assert.equal(retryCreate.json.id, firstCreate.json.id);
+  });
+
   it('keeps Postman collection v2.1, environments, and OpenAPI 3.1 valid and aligned', () => {
     const collection = JSON.parse(
       fs.readFileSync(

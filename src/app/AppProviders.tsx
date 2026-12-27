@@ -10,6 +10,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {Provider} from 'react-redux';
 
+import {OfflineQueueProvider} from '@core/offline';
 import {linkingConfig} from '@navigation/linking';
 import type {RootParamList} from '@navigation/types';
 import {AppStore, createAppStore} from '@redux/store';
@@ -93,7 +94,9 @@ export default function AppProviders({
             <I18nProvider settingsRepo={container.settingsRepo}>
               <SafeAreaProvider>
                 <ToastProvider>
-                  <NavigationShell>{children}</NavigationShell>
+                  <OfflineQueueProvider>
+                    <NavigationShell>{children}</NavigationShell>
+                  </OfflineQueueProvider>
                 </ToastProvider>
               </SafeAreaProvider>
             </I18nProvider>

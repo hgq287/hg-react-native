@@ -2,18 +2,39 @@ import {baseApi} from '@core/api/baseApi';
 import type {
   CreateItemRequest,
   ItemsListResponse,
+  ItemsQueryParams,
   UpdateItemRequest,
   WorkspaceItem,
 } from '../model/itemTypes';
 
 export const itemsApi = baseApi.injectEndpoints({
   endpoints: builder => ({
-    getItems: builder.query<ItemsListResponse, void>({
-      query: () => ({url: 'items', method: 'GET'}),
+    getItems: builder.query<ItemsListResponse, ItemsQueryParams | void>({
+      query: params => ({
+        url: 'items',
+        method: 'GET',
+        params: params
+          ? {
+              ...(params.cursor ? {cursor: params.cursor} : {}),
+              ...(params.limit ? {limit: params.limit} : {}),
+              ...(params.q ? {q: params.q} : {}),
+              ...(params.status && params.status !== 'all'
+                ? {status: params.status}
+                : {}),
+            }
+          : undefined,
+      }),
       providesTags: ['Items'],
     }),
     createItem: builder.mutation<WorkspaceItem, CreateItemRequest>({
-      query: body => ({url: 'items', method: 'POST', data: body}),
+      query: ({idempotencyKey, ...body}) => ({
+        url: 'items',
+        method: 'POST',
+        data: body,
+        ...(idempotencyKey
+          ? {headers: {'Idempotency-Key': idempotencyKey}}
+          : {}),
+      }),
       invalidatesTags: ['Items'],
     }),
     updateItem: builder.mutation<WorkspaceItem, UpdateItemRequest>({
@@ -33,6 +54,7 @@ export const itemsApi = baseApi.injectEndpoints({
 
 export const {
   useGetItemsQuery,
+  useLazyGetItemsQuery,
   useCreateItemMutation,
   useUpdateItemMutation,
   useDeleteItemMutation,

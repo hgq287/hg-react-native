@@ -1,8 +1,10 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
 
 import {useContainer} from '@app/ContainerContext';
 import {isAppError} from '@core/errors/appError';
+import {useOfflineQueue} from '@core/offline';
+import {useDebouncedValue} from '@shared/hooks';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
 import {
@@ -20,6 +22,7 @@ import {
   RefreshableFlatList,
   ScalePressable,
   Screen,
+  SegmentedControl,
   SkeletonList,
   Text,
   TextInput,
@@ -31,14 +34,30 @@ import type {WorkspaceItem} from '../model/itemTypes';
 
 const UNDO_DELETE_DELAY_MS = 5000;
 
+function isNetworkFailure(err: unknown): boolean {
+  return isAppError(err) && (err.kind === 'network' || err.kind === 'timeout');
+}
+
 export function HomeScreen() {
   const {theme} = useTheme();
   const {t} = useTranslation();
-  const {config} = useContainer();
+  const {config, networkMonitor} = useContainer();
+  const offlineQueue = useOfflineQueue();
   const reducedMotion = useReducedMotion();
   const toast = useToast();
+
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'done'>(
+    'all',
+  );
+  const debouncedSearch = useDebouncedValue(search.trim(), 280);
+
   const {
     items,
+    total,
+    hasMore,
+    isLoadingMore,
+    loadMore,
     isLoading,
     isFetching,
     error,
@@ -47,12 +66,16 @@ export function HomeScreen() {
     isCreating,
     updateItem,
     deleteItem,
-  } = useItems();
+  } = useItems({q: debouncedSearch, status: statusFilter, limit: 10});
 
   const [composerOpen, setComposerOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
   const [selectedItem, setSelectedItem] = useState<WorkspaceItem | null>(null);
+  const [optimisticItems, setOptimisticItems] = useState<WorkspaceItem[]>([]);
+  const [optimisticStatus, setOptimisticStatus] = useState<
+    Record<string, 'open' | 'done'>
+  >({});
   const [pendingDeleteIds, setPendingDeleteIds] = useState<string[]>([]);
   const deleteTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
     new Map(),
@@ -71,10 +94,24 @@ export function HomeScreen() {
     };
   }, []);
 
-  const visibleItems = useMemo(
-    () => items.filter(item => !pendingDeleteIds.includes(item.id)),
-    [items, pendingDeleteIds],
-  );
+  // Clear local optimistic items once the offline queue has drained.
+  useEffect(() => {
+    if (offlineQueue.pendingCount === 0 && optimisticItems.length > 0) {
+      setOptimisticItems([]);
+      setOptimisticStatus({});
+    }
+  }, [offlineQueue.pendingCount, optimisticItems.length]);
+
+  const visibleItems = useMemo(() => {
+    const merged = [...optimisticItems, ...items]
+      .filter(item => !pendingDeleteIds.includes(item.id))
+      .map(item =>
+        optimisticStatus[item.id]
+          ? {...item, status: optimisticStatus[item.id]}
+          : item,
+      );
+    return merged;
+  }, [optimisticItems, items, pendingDeleteIds, optimisticStatus]);
 
   const doneCount = useMemo(
     () => visibleItems.filter(item => item.status === 'done').length,
@@ -91,10 +128,44 @@ export function HomeScreen() {
     if (!trimmed) {
       return;
     }
-    await createItem({
-      title: trimmed,
-      category: category.trim() || 'General',
-    });
+    const cleanCategory = category.trim() || 'General';
+    const tempId = `temp_${Date.now()}`;
+
+    const queueCreate = () => {
+      offlineQueue.enqueue({
+        kind: 'createItem',
+        payload: {title: trimmed, category: cleanCategory},
+        tempId,
+      });
+      setOptimisticItems(prev => [
+        {
+          id: tempId,
+          title: trimmed,
+          category: cleanCategory,
+          status: 'open',
+          createdAt: new Date().toISOString(),
+          pendingSync: true,
+        },
+        ...prev,
+      ]);
+      toast.show({message: t('home.queuedOfflineToast'), tone: 'warning'});
+    };
+
+    if (!networkMonitor.isOnline()) {
+      queueCreate();
+    } else {
+      try {
+        await createItem({
+          title: trimmed,
+          category: cleanCategory,
+        }).unwrap();
+      } catch (err) {
+        if (isNetworkFailure(err)) {
+          queueCreate();
+        }
+      }
+    }
+
     setTitle('');
     setCategory('');
     animateNextLayout(reducedMotion);
@@ -102,14 +173,55 @@ export function HomeScreen() {
   };
 
   const toggleStatus = useCallback(
-    (item: WorkspaceItem) => {
+    async (item: WorkspaceItem) => {
+      const nextStatus: 'open' | 'done' =
+        item.status === 'done' ? 'open' : 'done';
       animateNextLayout(reducedMotion);
-      updateItem({
-        id: item.id,
-        status: item.status === 'done' ? 'open' : 'done',
-      });
+      setOptimisticStatus(prev => ({...prev, [item.id]: nextStatus}));
+
+      if (!networkMonitor.isOnline()) {
+        offlineQueue.enqueue({
+          kind: 'toggleItem',
+          payload: {id: item.id, status: nextStatus},
+        });
+        return;
+      }
+
+      try {
+        await updateItem({id: item.id, status: nextStatus}).unwrap();
+      } catch (err) {
+        if (isNetworkFailure(err)) {
+          offlineQueue.enqueue({
+            kind: 'toggleItem',
+            payload: {id: item.id, status: nextStatus},
+          });
+        }
+      } finally {
+        setOptimisticStatus(prev => {
+          const next = {...prev};
+          delete next[item.id];
+          return next;
+        });
+      }
     },
-    [reducedMotion, updateItem],
+    [reducedMotion, networkMonitor, offlineQueue, updateItem],
+  );
+
+  const commitDelete = useCallback(
+    async (id: string) => {
+      if (!networkMonitor.isOnline()) {
+        offlineQueue.enqueue({kind: 'deleteItem', payload: {id}});
+        return;
+      }
+      try {
+        await deleteItemRef.current(id).unwrap();
+      } catch (err) {
+        if (isNetworkFailure(err)) {
+          offlineQueue.enqueue({kind: 'deleteItem', payload: {id}});
+        }
+      }
+    },
+    [networkMonitor, offlineQueue],
   );
 
   const scheduleDelete = useCallback(
@@ -122,7 +234,7 @@ export function HomeScreen() {
 
       const timer = setTimeout(() => {
         deleteTimersRef.current.delete(item.id);
-        deleteItemRef.current(item.id);
+        commitDelete(item.id);
         setPendingDeleteIds(prev => prev.filter(id => id !== item.id));
       }, UNDO_DELETE_DELAY_MS);
       deleteTimersRef.current.set(item.id, timer);
@@ -150,17 +262,23 @@ export function HomeScreen() {
         },
       });
     },
-    [reducedMotion, t, toast],
+    [reducedMotion, commitDelete, t, toast],
   );
 
   const renderItem = ({item, index}: {item: WorkspaceItem; index: number}) => {
     const isDone = item.status === 'done';
     const card = (
-      <Card style={{marginBottom: theme.spacing.sm}}>
+      <Card
+        testID={`item-card-${item.id}`}
+        style={{marginBottom: theme.spacing.sm}}>
         <View style={[styles.itemRow, {gap: theme.spacing.sm}]}>
           <ScalePressable
-            accessibilityRole="button"
-            accessibilityLabel={isDone ? 'Mark open' : 'Mark done'}
+            accessibilityRole="checkbox"
+            accessibilityState={{checked: isDone}}
+            accessibilityLabel={
+              isDone ? t('home.markOpen') : t('home.markDone')
+            }
+            testID={`item-toggle-${item.id}`}
             scaleTo={0.9}
             onPress={() => toggleStatus(item)}
             hitSlop={10}
@@ -183,20 +301,24 @@ export function HomeScreen() {
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('home.itemActionsTitle')}
+            accessibilityLabel={item.title}
+            accessibilityHint={t('home.itemActionsTitle')}
             onPress={() => setSelectedItem(item)}
-            style={[styles.flex, {gap: theme.spacing.xs}]}>
+            style={[styles.itemBody, {gap: theme.spacing.xxs}]}>
             <Text
               variant="bodyMedium"
               tone={isDone ? 'muted' : 'primary'}
-              style={isDone ? styles.doneText : undefined}>
+              style={isDone ? styles.strikethrough : undefined}>
               {item.title}
             </Text>
-            <View style={styles.metaRow}>
+            <View style={[styles.itemMeta, {gap: theme.spacing.xs}]}>
               <Badge
                 label={item.category}
                 tone={isDone ? 'neutral' : 'accent'}
               />
+              {item.pendingSync ? (
+                <Badge label="Queued" tone="warning" />
+              ) : null}
             </View>
           </Pressable>
 
@@ -266,6 +388,8 @@ export function HomeScreen() {
         onRefresh={() => {
           refetch();
         }}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.4}
         keyExtractor={item => item.id}
         renderItem={renderItem}
         contentContainerStyle={[
@@ -301,7 +425,9 @@ export function HomeScreen() {
                 />
               ) : null}
               <Badge
-                label={t('home.itemsCount', {count: visibleItems.length})}
+                label={t('home.itemsCount', {
+                  count: total || visibleItems.length,
+                })}
                 tone="neutral"
               />
               {doneCount > 0 ? (
@@ -311,6 +437,27 @@ export function HomeScreen() {
                   icon="check"
                 />
               ) : null}
+            </View>
+
+            <View style={{gap: theme.spacing.sm}}>
+              <TextInput
+                placeholder={t('home.searchPlaceholder')}
+                value={search}
+                onChangeText={setSearch}
+                returnKeyType="search"
+                autoCapitalize="none"
+                testID="home-search-input"
+              />
+              <SegmentedControl
+                value={statusFilter}
+                onChange={setStatusFilter}
+                testIDPrefix="home-filter"
+                options={[
+                  {value: 'all', label: t('home.filterAll')},
+                  {value: 'open', label: t('home.filterOpen')},
+                  {value: 'done', label: t('home.filterDone')},
+                ]}
+              />
             </View>
 
             {error ? (
@@ -394,6 +541,24 @@ export function HomeScreen() {
             )}
           </View>
         }
+        ListFooterComponent={
+          isLoadingMore ? (
+            <View
+              testID="home-loading-more"
+              style={[styles.footer, {paddingVertical: theme.spacing.md}]}>
+              <ActivityIndicator size="small" color={theme.colors.primary} />
+              <Text variant="caption" tone="muted">
+                {t('common.loadingMore')}
+              </Text>
+            </View>
+          ) : !hasMore && visibleItems.length > 0 ? (
+            <View style={[styles.footer, {paddingVertical: theme.spacing.sm}]}>
+              <Text variant="caption" tone="muted">
+                {t('common.endOfList')}
+              </Text>
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <EmptyState
             illustration={<ItemsEmptyIllustration />}
@@ -419,7 +584,8 @@ export function HomeScreen() {
                     selectedItem.status === 'done'
                       ? t('home.markOpen')
                       : t('home.markDone'),
-                  icon: 'check-circle',
+                  icon:
+                    selectedItem.status === 'done' ? 'refresh' : 'check-circle',
                   onPress: () => toggleStatus(selectedItem),
                 },
                 {
@@ -454,23 +620,40 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
   },
+  composerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  closeButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  composerActions: {
+    flexDirection: 'row',
+  },
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   checkCircle: {
-    width: 24,
-    height: 24,
-    borderWidth: 1.75,
+    width: 26,
+    height: 26,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  doneText: {
-    textDecorationLine: 'line-through',
+  itemBody: {
+    flex: 1,
   },
-  metaRow: {
+  itemMeta: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  strikethrough: {
+    textDecorationLine: 'line-through',
   },
   iconButton: {
     width: 34,
@@ -478,19 +661,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  composerHeader: {
+  footer: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  closeButton: {
-    width: 30,
-    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  composerActions: {
-    flexDirection: 'row',
-    marginTop: 4,
+    gap: 8,
   },
 });

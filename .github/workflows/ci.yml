@@ -1,6 +1,6 @@
 # Pipeline
 #
-# PR   -> quality (lint, format check, typecheck, unit tests with coverage, mock contract tests)
+# PR   -> quality (lint, format check, hygiene check, typecheck, unit tests, contract tests)
 # main -> quality, then Android + iOS compile smokes in parallel
 
 name: CI
@@ -32,6 +32,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-js
+      - name: Docs and style hygiene check
+        run: |
+          if git grep -n $'\xe2\x80\x94' -- ':!package-lock.json'; then
+            echo "Em dash characters are not allowed in repository files."
+            exit 1
+          fi
       - name: Lint
         run: npm run lint
       - name: Format check
@@ -58,13 +64,13 @@ jobs:
           java-version: '17'
           cache: gradle
       - uses: android-actions/setup-android@v3
-      - name: Assemble debug APK
+      - name: Assemble dev debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+        run: chmod +x gradlew && ./gradlew assembleDevDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: android-dev-debug-apk
+          path: android/app/build/outputs/apk/dev/debug/app-dev-debug.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -80,8 +86,7 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      # Podfile.lock was generated with CocoaPods 1.17.0. Do not use
-      # `bundle exec pod` until Gemfile.lock matches (it still pins 1.15.2).
+      # Podfile.lock was generated with CocoaPods 1.17.0.
       - uses: maxim-lobanov/setup-cocoapods@v1
         with:
           version: 1.17.0

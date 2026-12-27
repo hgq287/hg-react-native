@@ -13,7 +13,11 @@
     "releaseToRefresh": "Release to refresh",
     "refreshing": "Refreshing...",
     "undo": "Undo",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "pendingSync": "Pending sync (%{count})",
+    "offlineWithPending": "Offline. Pending sync (%{count})",
+    "loadingMore": "Loading more...",
+    "endOfList": "You have reached the end."
   },
   "bootstrap": {
     "loading": "Starting up...",
@@ -80,7 +84,12 @@
     "itemActionsTitle": "Item options",
     "markDone": "Mark as done",
     "markOpen": "Mark as open",
-    "deleteItem": "Delete item"
+    "deleteItem": "Delete item",
+    "queuedOfflineToast": "Saved offline. Will sync when back online.",
+    "searchPlaceholder": "Search items...",
+    "filterAll": "All",
+    "filterOpen": "Open",
+    "filterDone": "Done"
   },
   "notifications": {
     "title": "Notifications",
@@ -191,6 +200,10 @@
     "storageSection": "MMKV keys",
     "noStorageKeys": "No keys stored.",
     "errorSection": "Error boundary test",
-    "triggerError": "Trigger test crash"
+    "triggerError": "Trigger test crash",
+    "offlineQueueSection": "Offline mutation queue",
+    "flushQueue": "Flush now",
+    "clearQueue": "Clear",
+    "queueEmpty": "No pending offline mutations."
   }
 }

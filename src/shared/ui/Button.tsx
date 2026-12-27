@@ -27,6 +27,8 @@ export type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
   style?: ViewStyle;
   testID?: string;
 };
@@ -41,6 +43,8 @@ export function Button({
   loading = false,
   disabled = false,
   fullWidth = false,
+  accessibilityLabel,
+  accessibilityHint,
   style,
   testID,
 }: ButtonProps) {
@@ -51,7 +55,7 @@ export function Button({
   const isDisabled = disabled || loading;
 
   const heightMap: Record<ButtonSize, number> = {
-    sm: 38,
+    sm: 44,
     md: 48,
     lg: 54,
   };
@@ -119,6 +123,8 @@ export function Button({
   return (
     <AnimatedPressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{disabled: isDisabled, busy: loading}}
       disabled={isDisabled}
       onPress={onPress}
