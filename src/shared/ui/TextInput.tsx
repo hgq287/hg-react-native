@@ -147,10 +147,16 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 0,
     paddingVertical: 11,
   },
   toggle: {
-    paddingLeft: 10,
+    // Keep the eye icon pinned to the right edge even if the input does not grow.
+    marginLeft: 'auto',
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorRow: {
     flexDirection: 'row',

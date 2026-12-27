@@ -7,20 +7,36 @@ import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 import type {AuthStackParamList} from '@navigation/types';
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
-import {BrandMark, Button, FadeInView, Icon, Text} from '@shared/ui';
+import {
+  BrandMark,
+  Button,
+  FadeInView,
+  Icon,
+  Text,
+  useTopBannerVisible,
+} from '@shared/ui';
 
 const backdropImage = require('@assets/images/unsplash-backgound.png');
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
 
 export function WelcomeScreen({navigation}: Props) {
-  const {theme} = useTheme();
+  const {theme, isDark} = useTheme();
   const {t} = useTranslation();
   const insets = useSafeAreaInsets();
+  const topBannerVisible = useTopBannerVisible();
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar
+        barStyle={
+          topBannerVisible
+            ? isDark
+              ? 'light-content'
+              : 'dark-content'
+            : 'light-content'
+        }
+      />
       <Image
         source={backdropImage}
         style={StyleSheet.absoluteFill}
@@ -52,7 +68,8 @@ export function WelcomeScreen({navigation}: Props) {
           style={[
             styles.topArea,
             {
-              paddingTop: insets.top + theme.spacing.lg,
+              paddingTop:
+                (topBannerVisible ? 0 : insets.top) + theme.spacing.lg,
               paddingHorizontal: theme.spacing.xl,
             },
           ]}>

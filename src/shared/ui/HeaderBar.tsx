@@ -4,6 +4,7 @@ import {useNavigation} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useTheme} from '@shared/theme';
+import {useTopBannerVisible} from './TopBannerContext';
 import {Icon} from './icons/Icon';
 import {Text} from './Text';
 
@@ -23,6 +24,7 @@ export function HeaderBar({
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const {theme} = useTheme();
+  const topBannerVisible = useTopBannerVisible();
 
   const handleBack = () => {
     if (onBack) {
@@ -41,7 +43,7 @@ export function HeaderBar({
         {
           backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.border,
-          paddingTop: insets.top + theme.spacing.sm,
+          paddingTop: (topBannerVisible ? 0 : insets.top) + theme.spacing.sm,
           paddingBottom: theme.spacing.sm,
           paddingHorizontal: theme.spacing.md,
         },

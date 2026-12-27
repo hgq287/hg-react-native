@@ -148,7 +148,12 @@ export function SignUpScreen({navigation}: Props) {
           <Text variant="body" tone="muted">
             {t('auth.hasAccountPrompt')}
           </Text>
-          <Pressable onPress={() => navigation.navigate('SignIn')} hitSlop={8}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => navigation.navigate('SignIn')}
+            hitSlop={8}
+            style={styles.footerLink}
+            testID="signup-signin-link">
             <Text variant="bodyMedium" tone="accent">
               {t('auth.signInButton')}
             </Text>
@@ -165,6 +170,11 @@ const styles = StyleSheet.create({
   },
   footerRow: {
     flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  footerLink: {
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },

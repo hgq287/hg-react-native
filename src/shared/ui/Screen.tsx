@@ -12,6 +12,7 @@ import {
 import {Edge, SafeAreaView} from 'react-native-safe-area-context';
 
 import {useTheme} from '@shared/theme';
+import {useTopBannerVisible} from './TopBannerContext';
 import {RefreshableScrollView} from './motion/PullToRefresh';
 
 export type ScreenProps = {
@@ -40,8 +41,13 @@ export function Screen({
   onRefresh,
 }: ScreenProps) {
   const {theme, isDark} = useTheme();
+  const topBannerVisible = useTopBannerVisible();
   const resolvedBarStyle: StatusBarStyle =
     statusBarStyle ?? (isDark ? 'light-content' : 'dark-content');
+  // The top banner already includes the status bar inset, so do not add it again.
+  const resolvedEdges = topBannerVisible
+    ? edges.filter(edge => edge !== 'top')
+    : edges;
 
   const contentContainerStyle = [
     styles.scrollContent,
@@ -86,7 +92,7 @@ export function Screen({
 
   return (
     <SafeAreaView
-      edges={edges}
+      edges={resolvedEdges}
       style={[styles.flex, {backgroundColor: theme.colors.canvas}, style]}>
       <StatusBar barStyle={resolvedBarStyle} />
       {keyboardAware ? (

@@ -1,5 +1,6 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useTranslation} from '@shared/i18n';
 import {useTheme} from '@shared/theme';
@@ -20,6 +21,7 @@ export function OfflineBanner({
 }: OfflineBannerProps) {
   const {theme} = useTheme();
   const {t} = useTranslation();
+  const insets = useSafeAreaInsets();
 
   if (!visible) {
     return null;
@@ -44,7 +46,8 @@ export function OfflineBanner({
             backgroundColor: theme.colors.warningTint,
             borderBottomColor: theme.colors.border,
             paddingHorizontal: theme.spacing.md,
-            paddingVertical: theme.spacing.xs,
+            paddingTop: insets.top + theme.spacing.xs,
+            paddingBottom: theme.spacing.xs,
             gap: theme.spacing.xs,
           },
         ]}>

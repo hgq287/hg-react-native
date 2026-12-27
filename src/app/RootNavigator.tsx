@@ -11,7 +11,7 @@ import {
   selectIsHydrated,
   useAppSelector,
 } from '@redux/store';
-import {OfflineBanner} from '@shared/ui';
+import {OfflineBanner, TopBannerProvider} from '@shared/ui';
 import AppGateScreen from './AppGateScreen';
 import BiometricLockOverlay from './BiometricLockOverlay';
 import BootstrapError from './BootstrapError';
@@ -69,16 +69,20 @@ export default function RootNavigator() {
     );
   }
 
+  const topBannerVisible = !online || pendingCount > 0;
+
   return (
-    <View style={styles.root}>
-      <OfflineBanner
-        visible={!online || pendingCount > 0}
-        isOffline={!online}
-        pendingCount={pendingCount}
-      />
-      {isAuthenticated ? <AppTabs /> : <AuthStack />}
-      <BiometricLockOverlay />
-    </View>
+    <TopBannerProvider visible={topBannerVisible}>
+      <View style={styles.root}>
+        <OfflineBanner
+          visible={topBannerVisible}
+          isOffline={!online}
+          pendingCount={pendingCount}
+        />
+        {isAuthenticated ? <AppTabs /> : <AuthStack />}
+        <BiometricLockOverlay />
+      </View>
+    </TopBannerProvider>
   );
 }
 
